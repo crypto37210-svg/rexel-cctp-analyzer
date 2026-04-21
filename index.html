@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rexel — CCTP Analyzer</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+  if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+</script>
+<style>
+:root {
+  --red:#e2001a; --red-dark:#b8001a; --black:#1a1a1a; --grey-700:#555;
+  --grey-500:#888; --grey-300:#ccc; --grey-100:#f4f4f4; --grey-50:#f9f9f9;
+  --white:#fff; --blue:#0066cc; --green:#2e7d32;
+  --shadow:0 2px 10px rgba(0,0,0,.09);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Source Sans 3',sans-serif;background:var(--grey-100);color:var(--black);font-size:14px;line-height:1.5;min-height:100vh;}
+
+/* ── LOGIN ── */
+#loginScreen{display:flex;min-height:100vh;background:var(--black);}
+.login-panel{width:400px;background:var(--red);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:60px 40px;flex-shrink:0;position:relative;overflow:hidden;}
+.login-panel::before{content:'';position:absolute;bottom:-80px;right:-80px;width:300px;height:300px;background:rgba(255,255,255,.06);border-radius:50%;}
+.login-logo{font-weight:700;font-size:3.5rem;color:#fff;letter-spacing:.04em;position:relative;z-index:1;}
+.login-sub{color:rgba(255,255,255,.7);font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;margin-top:4px;position:relative;z-index:1;}
+.login-desc{color:rgba(255,255,255,.5);font-size:.82rem;text-align:center;margin-top:40px;line-height:1.8;position:relative;z-index:1;}
+.login-form{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:60px;}
+.login-box{width:100%;max-width:420px;}
+.login-box h2{font-size:1.6rem;font-weight:700;color:#fff;margin-bottom:6px;}
+.login-box p{color:var(--grey-500);font-size:.85rem;margin-bottom:28px;}
+.lf-group{margin-bottom:14px;}
+.lf-label{display:block;font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--grey-500);margin-bottom:5px;}
+.lf-input{width:100%;background:#2a2a2a;border:1px solid #3a3a3a;border-radius:4px;padding:11px 14px;color:#fff;font-family:inherit;font-size:.9rem;transition:border-color .2s;}
+.lf-input:focus{outline:none;border-color:var(--red);}
+.lf-input::placeholder{color:#555;}
+.lf-hint{font-size:.72rem;color:#666;margin-top:5px;line-height:1.5;}
+.lf-hint a{color:#0088cc;text-decoration:none;}
+.lf-error{background:rgba(226,0,26,.15);border:1px solid rgba(226,0,26,.4);color:#ff6b6b;padding:9px 12px;border-radius:4px;font-size:.8rem;margin-bottom:12px;display:none;}
+.lf-error.show{display:block;}
+.btn-login{width:100%;background:var(--red);color:#fff;border:none;border-radius:4px;padding:13px;font-family:inherit;font-weight:700;font-size:.9rem;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;margin-top:6px;transition:background .2s;}
+.btn-login:hover{background:var(--red-dark);}
+.api-info{margin-top:28px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:14px 16px;font-size:.75rem;color:rgba(255,255,255,.5);line-height:1.7;}
+.api-info strong{color:rgba(255,255,255,.8);}
+
+/* ── APP ── */
+#app{display:none;flex-direction:column;min-height:100vh;}
+.topbar{background:var(--black);height:56px;border-bottom:3px solid var(--red);display:flex;align-items:center;padding:0 24px;gap:16px;position:sticky;top:0;z-index:200;}
+.topbar-logo{font-weight:700;font-size:1.5rem;color:#fff;letter-spacing:.04em;}
+.topbar-logo::after{content:'CCTP Analyzer';font-size:.68rem;font-weight:400;color:var(--grey-500);border-left:1px solid #444;padding-left:10px;margin-left:10px;letter-spacing:.1em;text-transform:uppercase;}
+.topbar-nav{display:flex;gap:3px;margin-left:auto;}
+.t-btn{padding:7px 15px;border-radius:4px;background:transparent;border:1px solid transparent;color:var(--grey-500);font-family:inherit;font-size:.8rem;font-weight:600;cursor:pointer;transition:all .15s;}
+.t-btn:hover{color:#fff;background:rgba(255,255,255,.06);}
+.t-btn.active{color:#fff;background:rgba(226,0,26,.2);border-color:rgba(226,0,26,.35);}
+.topbar-user{font-size:.72rem;color:var(--grey-500);border-left:1px solid #333;padding-left:14px;display:flex;align-items:center;gap:8px;}
+.u-badge{background:var(--red);color:#fff;padding:2px 8px;border-radius:100px;font-size:.6rem;font-weight:700;text-transform:uppercase;}
+.u-badge.team{background:var(--green);}
+.u-badge.client{background:var(--blue);}
+.btn-logout{background:transparent;border:1px solid #333;border-radius:4px;color:var(--grey-500);padding:4px 10px;font-size:.7rem;cursor:pointer;font-family:inherit;transition:all .15s;}
+.btn-logout:hover{border-color:var(--red);color:var(--red);}
+
+.layout{display:flex;max-width:1300px;margin:0 auto;padding:28px;gap:24px;min-height:calc(100vh - 59px);}
+.sidebar{width:240px;flex-shrink:0;display:flex;flex-direction:column;gap:0;}
+.sb-section{font-size:.62rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#aaa;padding:14px 0 6px;}
+.sb-link{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:6px;border-left:3px solid transparent;cursor:pointer;font-size:.83rem;color:var(--grey-700);transition:all .15s;}
+.sb-link:hover{background:var(--grey-50);color:var(--black);}
+.sb-link.active{background:#fff5f5;color:var(--red);border-left-color:var(--red);font-weight:600;}
+.exp-legend{margin-top:16px;background:var(--black);border-radius:8px;padding:14px;color:#fff;}
+.exp-legend-title{font-size:.62rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--red);margin-bottom:10px;}
+.exp-item{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px;}
+.exp-dot{width:6px;height:6px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+.exp-name{font-size:.73rem;color:#fff;line-height:1.4;}
+
+.main{flex:1;min-width:0;}
+.section{display:none;}
+.section.active{display:block;}
+
+/* ── CARDS ── */
+.card{background:#fff;border:1px solid var(--grey-300);border-radius:8px;padding:24px;margin-bottom:18px;box-shadow:var(--shadow);}
+.card-title{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--grey-700);margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.card-title .dot{width:8px;height:8px;background:var(--red);border-radius:50%;}
+.page-title{padding-bottom:14px;border-bottom:2px solid var(--black);margin-bottom:20px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;}
+.page-title h1{font-family:'Source Serif 4',serif;font-size:1.6rem;font-weight:600;}
+.page-title h1 span{color:var(--red);}
+.page-title p{font-size:.78rem;color:var(--grey-500);margin-top:2px;}
+
+/* ── FORMS ── */
+.fg{display:grid;gap:12px;}
+.fg-2{grid-template-columns:1fr 1fr;}
+.fg-3{grid-template-columns:1fr 1fr 1fr;}
+.fg-full{grid-column:1/-1;}
+.f-group{display:flex;flex-direction:column;gap:4px;}
+.f-label{font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--grey-500);}
+.f-input,.f-select,.f-textarea{border:1px solid var(--grey-300);border-radius:4px;padding:9px 12px;font-family:inherit;font-size:.85rem;color:var(--black);background:#fff;transition:border-color .15s;width:100%;}
+.f-input:focus,.f-select:focus,.f-textarea:focus{outline:none;border-color:var(--red);}
+.f-input::placeholder,.f-textarea::placeholder{color:#bbb;}
+.f-textarea{min-height:150px;resize:vertical;line-height:1.7;font-family:monospace;font-size:.8rem;background:var(--grey-50);}
+.f-textarea:focus{background:#fff;}
+
+/* ── UPLOAD ── */
+.upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.upload-zone{border:2px dashed var(--grey-300);border-radius:8px;padding:28px 18px;text-align:center;cursor:pointer;background:var(--grey-50);transition:all .2s;}
+.upload-zone:hover{border-color:var(--red);background:#fff5f5;}
+.upload-zone.has-file{border-color:var(--green);border-style:solid;background:#f0fff4;}
+.upload-zone .uz-icon{font-size:1.8rem;margin-bottom:8px;display:block;}
+.upload-zone h3{font-size:.9rem;font-weight:700;margin-bottom:4px;}
+.upload-zone p{font-size:.72rem;color:var(--grey-500);}
+.file-ok{margin-top:8px;font-size:.72rem;color:var(--green);font-weight:600;display:none;}
+.file-ok.show{display:block;}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:4px;font-family:inherit;font-weight:700;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border:none;transition:all .15s;}
+.btn-red{background:var(--red);color:#fff;}
+.btn-red:hover{background:var(--red-dark);}
+.btn-red:disabled{opacity:.45;cursor:not-allowed;}
+.btn-dark{background:var(--black);color:#fff;}
+.btn-dark:hover{background:#333;}
+.btn-out{background:transparent;color:var(--grey-700);border:1px solid var(--grey-300);}
+.btn-out:hover{border-color:var(--red);color:var(--red);}
+.btn-sm{padding:6px 13px;font-size:.72rem;}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+
+/* ── LOADER ── */
+.loader-wrap{background:#fff;border:1px solid var(--grey-300);border-radius:8px;padding:28px;margin-top:16px;display:none;}
+.loader-wrap.show{display:block;}
+.prog-header{display:flex;justify-content:space-between;font-size:.72rem;color:var(--grey-500);margin-bottom:5px;}
+.prog-track{height:6px;background:#e0e0e0;border-radius:3px;overflow:hidden;margin-bottom:16px;}
+.prog-bar{height:100%;background:var(--red);border-radius:3px;width:0;transition:width .4s ease;}
+.step-row{display:flex;align-items:center;gap:12px;padding:9px 13px;border-radius:6px;background:var(--grey-50);border:1px solid #eee;font-size:.8rem;color:var(--grey-500);margin-bottom:7px;transition:all .3s;}
+.step-row.running{background:#fff5f5;border-color:rgba(226,0,26,.3);color:var(--black);}
+.step-row.done{background:#f0fff4;border-color:rgba(46,125,50,.3);color:var(--green);}
+.step-row.error{background:#fff0f0;border-color:rgba(200,0,0,.3);color:#c00;}
+.step-icon{font-size:.95rem;min-width:18px;}
+.spinner{width:14px;height:14px;border:2px solid rgba(226,0,26,.2);border-top-color:var(--red);border-radius:50%;animation:spin .7s linear infinite;margin-left:auto;flex-shrink:0;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ── LOT CARDS ── */
+.lot-card{background:#fff;border:1px solid var(--grey-300);border-radius:8px;margin-bottom:12px;box-shadow:var(--shadow);overflow:hidden;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.lot-head{display:flex;align-items:center;padding:13px 16px;cursor:pointer;gap:12px;transition:background .15s;}
+.lot-head:hover{background:var(--grey-50);}
+.lot-cb{width:18px;height:18px;border:2px solid var(--grey-300);border-radius:3px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;font-size:.7rem;color:#fff;flex-shrink:0;}
+.lot-cb.on{background:var(--red);border-color:var(--red);}
+.lot-name{font-weight:700;font-size:.95rem;}
+.lot-exp-tag{font-size:.62rem;font-weight:700;padding:2px 9px;border-radius:100px;letter-spacing:.07em;text-transform:uppercase;}
+.lot-resume{font-size:.75rem;color:var(--grey-500);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:450px;}
+.lot-badges{display:flex;gap:5px;margin-left:auto;}
+.lot-badge{font-size:.62rem;padding:2px 9px;border-radius:100px;border:1px solid #e0e0e0;color:var(--grey-500);}
+.lot-badge.blue{border-color:rgba(0,102,204,.3);color:var(--blue);}
+.toggle-btn{background:none;border:none;cursor:pointer;color:var(--grey-500);font-size:.95rem;padding:4px;transition:transform .2s;flex-shrink:0;}
+.toggle-btn.open{transform:rotate(180deg);}
+.lot-body{display:none;padding:18px 20px;border-top:1px solid var(--grey-100);background:var(--grey-50);}
+.lot-body.open{display:block;}
+
+/* ── TABLES ── */
+.tbl{width:100%;border-collapse:collapse;font-size:.78rem;}
+.tbl th{padding:7px 10px;text-align:left;background:var(--grey-100);border:1px solid var(--grey-300);font-size:.62rem;text-transform:uppercase;letter-spacing:.08em;color:var(--grey-700);}
+.tbl th.dark{background:var(--black);color:#fff;border-color:#333;}
+.tbl th.blue-h{background:var(--blue);color:#fff;border-color:var(--blue);}
+.tbl td{padding:7px 10px;border:1px solid #ebebeb;}
+.tbl tr:nth-child(even) td{background:#fafafa;}
+
+/* ── SECTION BLOCS ── */
+.detail-section{margin-bottom:18px;}
+.detail-label{font-size:.62rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#aaa;margin-bottom:7px;display:flex;align-items:center;gap:8px;}
+.detail-label::after{content:'';flex:1;height:1px;background:var(--grey-300);}
+.norm-chip{font-size:.65rem;padding:2px 8px;border-radius:100px;background:rgba(0,102,204,.08);border:1px solid rgba(0,102,204,.2);color:var(--blue);}
+.point-item{font-size:.78rem;color:var(--grey-700);padding-left:14px;position:relative;line-height:1.6;}
+.point-item::before{content:'▸';position:absolute;left:0;color:var(--red);font-size:.68rem;}
+.product-box{background:#fff;border:1px solid var(--grey-300);border-left:3px solid var(--red);border-radius:4px;padding:10px 13px;}
+.pb-label{font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:#aaa;margin-bottom:3px;}
+.pb-name{font-size:.83rem;font-weight:700;}
+
+/* ── PROJETS ── */
+.proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;}
+.proj-card{background:#fff;border:1px solid var(--grey-300);border-radius:8px;padding:18px;cursor:pointer;transition:all .15s;position:relative;box-shadow:var(--shadow);}
+.proj-card:hover{border-color:var(--red);transform:translateY(-2px);box-shadow:0 4px 18px rgba(0,0,0,.12);}
+.pc-name{font-weight:700;font-size:.95rem;margin-bottom:3px;}
+.pc-date{font-size:.7rem;color:var(--grey-500);margin-bottom:10px;}
+.pc-tags{display:flex;flex-wrap:wrap;gap:5px;}
+
+/* ── EMAILS ── */
+.email-tabs{display:flex;border-bottom:2px solid var(--grey-300);margin-bottom:16px;}
+.e-tab{padding:9px 18px;font-size:.8rem;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;color:var(--grey-500);transition:all .15s;display:flex;align-items:center;gap:7px;}
+.e-tab:hover{color:var(--black);}
+.e-tab.active{color:var(--red);border-bottom-color:var(--red);}
+.email-box{background:#fff;border:1px solid var(--grey-300);border-radius:8px;overflow:hidden;box-shadow:var(--shadow);}
+.email-hdr{background:var(--grey-50);border-bottom:1px solid var(--grey-300);padding:12px 18px;display:grid;grid-template-columns:70px 1fr;gap:5px 12px;font-size:.8rem;}
+.email-hdr .lbl{color:var(--grey-500);font-weight:600;}
+.email-body{padding:22px;font-size:.85rem;line-height:1.85;color:var(--black);}
+.e-lot-block{background:var(--grey-50);border-left:3px solid var(--red);padding:11px 14px;margin:12px 0;border-radius:0 4px 4px 0;}
+.e-lot-title{font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px;font-size:.83rem;}
+.e-row{display:flex;gap:8px;font-size:.78rem;margin-bottom:3px;}
+.e-row .k{color:var(--grey-500);min-width:110px;font-weight:600;}
+.email-sig{border-top:1px solid var(--grey-100);padding:13px 22px;font-size:.78rem;color:var(--grey-500);}
+
+/* ── ADMIN ── */
+.admin-head{background:var(--black);color:#fff;padding:12px 18px;border-radius:8px 8px 0 0;display:flex;align-items:center;gap:10px;font-weight:700;font-size:.9rem;}
+.admin-body{background:#fff;border:1px solid var(--grey-300);border-top:none;border-radius:0 0 8px 8px;padding:20px;}
+.key-code{font-family:monospace;background:var(--grey-100);padding:3px 8px;border-radius:3px;font-size:.78rem;cursor:pointer;}
+.key-code:hover{background:#fff5f5;color:var(--red);}
+.k-badge{font-size:.62rem;font-weight:700;padding:2px 8px;border-radius:100px;text-transform:uppercase;}
+.kb-admin{background:rgba(226,0,26,.1);color:var(--red);}
+.kb-team{background:rgba(46,125,50,.1);color:var(--green);}
+.kb-client{background:rgba(0,102,204,.1);color:var(--blue);}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--black);color:#fff;padding:11px 18px;border-radius:6px;font-size:.8rem;font-weight:600;z-index:999;transform:translateY(50px);opacity:0;transition:all .25s;border-left:4px solid var(--red);box-shadow:0 4px 16px rgba(0,0,0,.2);}
+.toast.show{transform:translateY(0);opacity:1;}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:56px 20px;color:#ccc;}
+.empty .ei{font-size:2.5rem;display:block;margin-bottom:12px;opacity:.3;}
+.empty p{font-size:.82rem;line-height:1.7;}
+
+/* ── CHIP COULEURS ── */
+.chip-eclairage{background:rgba(240,184,0,.12);color:#a07800;border:1px solid rgba(240,184,0,.3);}
+.chip-conectis{background:rgba(90,62,138,.12);color:#5a3e8a;border:1px solid rgba(90,62,138,.3);}
+.chip-genie{background:rgba(230,81,0,.12);color:#e65100;border:1px solid rgba(230,81,0,.3);}
+.chip-pv{background:rgba(46,125,50,.12);color:#2e7d32;border:1px solid rgba(46,125,50,.3);}
+.chip-irve{background:rgba(0,102,204,.12);color:#0066cc;border:1px solid rgba(0,102,204,.3);}
+.tag-green{background:rgba(46,125,50,.1);border:1px solid rgba(46,125,50,.3);color:#2e7d32;padding:3px 9px;border-radius:100px;font-size:.7rem;font-weight:600;}
+.tag-grey{background:var(--grey-100);border:1px solid var(--grey-300);color:var(--grey-500);padding:3px 9px;border-radius:100px;font-size:.7rem;}
+
+@media(max-width:900px){.sidebar{display:none;}.upload-grid{grid-template-columns:1fr;}.fg-3{grid-template-columns:1fr;}.fg-2{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════ LOGIN ═══════════════════════ -->
+<div id="loginScreen">
+  <div class="login-panel">
+    <div class="login-logo">REXEL</div>
+    <div class="login-sub">Expert en énergie</div>
+    <div class="login-desc">Outil d'analyse CCTP<br>et génération de consultations<br>par expertise Rexel</div>
+  </div>
+  <div class="login-form">
+    <div class="login-box">
+      <h2>Connexion</h2>
+      <p>Saisissez votre clé d'accès et votre clé API Anthropic</p>
+
+      <div class="lf-group">
+        <label class="lf-label">Clé d'accès (mot de passe)</label>
+        <input type="password" id="loginKey" class="lf-input" placeholder="Ex: TEAM-REXEL" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+
+      <div class="lf-group">
+        <label class="lf-label">Clé API Anthropic</label>
+        <input type="password" id="loginApiKey" class="lf-input" placeholder="sk-ant-api03-..." onkeydown="if(event.key==='Enter')doLogin()">
+        <div class="lf-hint">
+          Obtenez votre clé sur <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a><br>
+          → Créer un compte → "API Keys" → "Create Key"<br>
+          <span style="color:#555">Votre clé n'est jamais stockée, elle reste dans votre session uniquement.</span>
+        </div>
+      </div>
+
+      <div class="lf-error" id="loginErr"></div>
+      <button class="btn-login" onclick="doLogin()">Accéder →</button>
+
+      <div class="api-info">
+        <strong>Clés d'accès disponibles :</strong><br>
+        • <strong>ADMIN-2024</strong> — Administrateur (accès complet)<br>
+        • <strong>TEAM-REXEL</strong> — Équipe Rexel<br>
+        <span style="margin-top:4px;display:block;color:rgba(255,255,255,.35);font-size:.68rem">Les clés clients sont créées par l'administrateur.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ APP ═══════════════════════ -->
+<div id="app">
+  <header class="topbar">
+    <div class="topbar-logo">REXEL</div>
+    <nav class="topbar-nav">
+      <button class="t-btn active" id="nav-projets"      onclick="goTo('projets')">📁 Projets</button>
+      <button class="t-btn"        id="nav-nouveau"      onclick="goTo('nouveau')">+ Nouveau</button>
+      <button class="t-btn"        id="nav-analyse"      onclick="goTo('analyse')">🔍 Analyse</button>
+      <button class="t-btn"        id="nav-consultation" onclick="goTo('consultation')">📧 Consultation</button>
+      <button class="t-btn"        id="nav-admin"        onclick="goTo('admin')" style="display:none;color:var(--red)">⚙ Admin</button>
+    </nav>
+    <div class="topbar-user">
+      <span id="uName">—</span>
+      <span class="u-badge" id="uBadge">—</span>
+      <button class="btn-logout" onclick="doLogout()">Déconnexion</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sb-section">Navigation</div>
+      <div class="sb-link active" id="sl-projets"      onclick="goTo('projets')">      <span>📁</span> Mes projets</div>
+      <div class="sb-link"        id="sl-nouveau"      onclick="goTo('nouveau')">      <span>➕</span> Nouveau projet</div>
+      <div class="sb-link"        id="sl-analyse"      onclick="goTo('analyse')">      <span>🔍</span> Analyse lots</div>
+      <div class="sb-link"        id="sl-consultation" onclick="goTo('consultation')"> <span>📧</span> Emails Rexel</div>
+      <div class="sb-link"        id="sl-admin"        onclick="goTo('admin')" style="display:none"><span>⚙</span> Administration</div>
+
+      <div class="exp-legend">
+        <div class="exp-legend-title">Expertises Rexel</div>
+        <div class="exp-item"><div class="exp-dot" style="background:#f0b800"></div><div class="exp-name"><b>Éclairage</b><br><span style="color:rgba(255,255,255,.4);font-size:.68rem">Éclairage int. & ext.</span></div></div>
+        <div class="exp-item"><div class="exp-dot" style="background:#5a3e8a"></div><div class="exp-name"><b>CONECTIS</b><br><span style="color:rgba(255,255,255,.4);font-size:.68rem">CF · SSI · Intrusion · VDI</span></div></div>
+        <div class="exp-item"><div class="exp-dot" style="background:#e65100"></div><div class="exp-name"><b>Génie Climatique</b><br><span style="color:rgba(255,255,255,.4);font-size:.68rem">CVC · Plomberie · Chauffage</span></div></div>
+        <div class="exp-item"><div class="exp-dot" style="background:#3a9e3a"></div><div class="exp-name"><b>Photovoltaïque</b><br><span style="color:rgba(255,255,255,.4);font-size:.68rem">PV · Onduleurs · Stockage</span></div></div>
+        <div class="exp-item"><div class="exp-dot" style="background:#0066cc"></div><div class="exp-name"><b>IRVE</b><br><span style="color:rgba(255,255,255,.4);font-size:.68rem">Bornes recharge VE</span></div></div>
+      </div>
+    </aside>
+
+    <main>
+      <!-- ① PROJETS -->
+      <div class="section active" id="sec-projets">
+        <div class="page-title">
+          <div><h1>Mes <span>Projets</span></h1><p>Retrouvez vos analyses sauvegardées</p></div>
+          <button class="btn btn-red" onclick="goTo('nouveau')">+ Nouveau projet</button>
+        </div>
+        <div class="proj-grid" id="projGrid"></div>
+        <div class="empty" id="projEmpty" style="display:none"><span class="ei">📁</span><p>Aucun projet. Créez votre premier projet.</p></div>
+      </div>
+
+      <!-- ② NOUVEAU -->
+      <div class="section" id="sec-nouveau">
+        <div class="page-title"><div><h1>Nouveau <span>Projet</span></h1><p>Importez votre CCTP et renseignez les infos du chantier</p></div></div>
+
+        <div class="card">
+          <div class="card-title"><div class="dot"></div>Informations du projet</div>
+          <div class="fg fg-3">
+            <div class="f-group"><label class="f-label">Nom du projet *</label><input type="text" class="f-input" id="pNom" placeholder="Ex: Lycée Jean Moulin"></div>
+            <div class="f-group"><label class="f-label">Maître d'ouvrage</label><input type="text" class="f-input" id="pMO" placeholder="Ex: Région Occitanie"></div>
+            <div class="f-group"><label class="f-label">Adresse chantier</label><input type="text" class="f-input" id="pAdr" placeholder="Ex: 12 rue de la Paix, Lyon"></div>
+            <div class="f-group"><label class="f-label">Votre société</label><input type="text" class="f-input" id="pSoc" placeholder="Ex: SARL Élec Pro"></div>
+            <div class="f-group"><label class="f-label">Votre email</label><input type="email" class="f-input" id="pEmail" placeholder="contact@societe.fr"></div>
+            <div class="f-group"><label class="f-label">Date limite réponse</label><input type="date" class="f-input" id="pDate"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><div class="dot"></div>Import CCTP</div>
+          <div class="upload-grid">
+            <div>
+              <div class="upload-zone" id="dropCCTP" onclick="document.getElementById('fileCCTP').click()">
+                <span class="uz-icon">📋</span>
+                <h3>CCTP / Appel d'offres</h3>
+                <p>PDF · DOCX · TXT · ZIP</p>
+                <div class="file-ok" id="cctpOk">✓ Fichier chargé</div>
+              </div>
+              <input type="file" id="fileCCTP" style="display:none" accept=".pdf,.docx,.txt,.zip" onchange="handleCCTP(event)">
+            </div>
+            <div>
+              <div class="upload-zone" id="dropDWG" onclick="document.getElementById('fileDWG').click()">
+                <span class="uz-icon">📐</span>
+                <h3>Plan DWG (optionnel)</h3>
+                <p>Pour les quantitatifs réglementaires</p>
+                <div class="file-ok" id="dwgOk">✓ Plan chargé</div>
+              </div>
+              <input type="file" id="fileDWG" style="display:none" accept=".dwg,.dxf,.pdf,.txt,.zip" onchange="handleDWG(event)">
+            </div>
+          </div>
+          <div class="f-group" style="margin-bottom:12px">
+            <label class="f-label">Ou collez le texte du CCTP</label>
+            <textarea class="f-textarea" id="cctpText" placeholder="Collez ici le contenu du CCTP…&#10;&#10;L'IA détectera automatiquement les lots présents."></textarea>
+          </div>
+          <div class="f-group">
+            <label class="f-label">Informations plan (surfaces, niveaux…)</label>
+            <textarea class="f-textarea" id="planText" style="min-height:70px" placeholder="Ex: Bâtiment R+3, surface 2400m², parking 45 places IRVE…"></textarea>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-red" id="analyzeBtn" onclick="launchAnalysis()">⚡ Lancer l'analyse IA</button>
+        </div>
+
+        <!-- LOADER -->
+        <div class="loader-wrap" id="loaderWrap">
+          <div style="max-width:480px;margin:0 auto">
+            <div class="prog-header"><span id="progLabel">Initialisation…</span><span id="progPct">0%</span></div>
+            <div class="prog-track"><div class="prog-bar" id="progBar"></div></div>
+            <div id="stepsContainer">
+              <div class="step-row" id="ls1"><span class="step-icon">①</span> Décapage — détection des lots présents</div>
+              <div class="step-row" id="ls2"><span class="step-icon">②</span> Analyse détaillée (équipements, matériaux, MO)</div>
+              <div class="step-row" id="ls3"><span class="step-icon">③</span> Quantification — tableaux DPGF</div>
+              <div class="step-row" id="ls4"><span class="step-icon">④</span> Plan — quantitatifs réglementaires (si plan fourni)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ③ ANALYSE -->
+      <div class="section" id="sec-analyse">
+        <div class="page-title">
+          <div><h1>Lots <span>Analysés</span></h1><p>Sélectionnez les lots à inclure dans la consultation</p></div>
+          <div class="btn-row" id="analyseActions" style="display:none">
+            <button class="btn btn-out btn-sm" onclick="selectAll()">Tout sélect.</button>
+            <button class="btn btn-out btn-sm" onclick="deselectAll()">Désélect.</button>
+            <button class="btn btn-red" onclick="goTo('consultation')">📧 Générer emails →</button>
+          </div>
+        </div>
+        <div id="lotsContainer"><div class="empty"><span class="ei">🔍</span><p>Lancez une analyse pour voir les lots.</p></div></div>
+      </div>
+
+      <!-- ④ CONSULTATION -->
+      <div class="section" id="sec-consultation">
+        <div class="page-title">
+          <div><h1>Emails <span>Rexel</span></h1><p>Un email par expertise — prêts à envoyer</p></div>
+          <div class="btn-row">
+            <button class="btn btn-out btn-sm" onclick="copyAll()">📋 Copier tout</button>
+            <button class="btn btn-dark btn-sm" onclick="downloadAll()">⬇ Télécharger</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><div class="dot"></div>Coordonnées expéditeur</div>
+          <div class="fg fg-3">
+            <div class="f-group"><label class="f-label">Votre société</label><input type="text" class="f-input" id="cSoc"></div>
+            <div class="f-group"><label class="f-label">Email</label><input type="email" class="f-input" id="cEmail"></div>
+            <div class="f-group"><label class="f-label">Téléphone</label><input type="text" class="f-input" id="cTel"></div>
+            <div class="f-group"><label class="f-label">Nom projet</label><input type="text" class="f-input" id="cProjet"></div>
+          </div>
+          <div style="margin-top:12px"><button class="btn btn-red btn-sm" onclick="renderEmails()">🔄 Mettre à jour</button></div>
+        </div>
+
+        <div class="email-tabs" id="emailTabs"></div>
+        <div id="emailPanels"><div class="empty"><span class="ei">📧</span><p>Analysez un CCTP et sélectionnez des lots.</p></div></div>
+      </div>
+
+      <!-- ⑤ ADMIN -->
+      <div class="section" id="sec-admin">
+        <div class="page-title"><div><h1>Administration <span>Accès</span></h1><p>Gestion des clés d'accès</p></div></div>
+
+        <div class="card">
+          <div class="card-title"><div class="dot"></div>Créer une clé</div>
+          <div class="fg fg-3" style="margin-bottom:14px">
+            <div class="f-group">
+              <label class="f-label">Type</label>
+              <select class="f-select" id="nkType" onchange="toggleMaxUses()">
+                <option value="team">Équipe (permanent)</option>
+                <option value="client">Client (limité)</option>
+              </select>
+            </div>
+            <div class="f-group"><label class="f-label">Nom / Description</label><input type="text" class="f-input" id="nkName" placeholder="Ex: Agence Lyon"></div>
+            <div class="f-group" id="maxUsesGroup" style="display:none">
+              <label class="f-label">Nb analyses max</label>
+              <input type="number" class="f-input" id="nkMax" value="3" min="1">
+            </div>
+            <div class="f-group"><label class="f-label">Clé personnalisée</label><input type="text" class="f-input" id="nkCustom" placeholder="Auto si vide"></div>
+          </div>
+          <button class="btn btn-red" onclick="createKey()">➕ Créer la clé</button>
+        </div>
+
+        <div class="admin-head">🔑 Clés d'accès</div>
+        <div class="admin-body">
+          <table class="tbl" id="keysTable">
+            <thead><tr><th>Clé</th><th>Type</th><th>Nom</th><th>Utilisations</th><th>Statut</th><th></th></tr></thead>
+            <tbody id="keysBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════
+// ÉTAT GLOBAL
+// ══════════════════════════════════════════════════
+let API_KEY = '';
+let currentUser = null;
+let currentAnalysis = null;
+let selectedLots = new Set();
+let projects = [];
+let keys = [];
+
+const LOTS_FIXES = [
+  {id:'cvc',         nom:'CVC',                   expertise:'Génie Climatique', color:'#e65100'},
+  {id:'elec',        nom:'Électricité Générale',   expertise:'CONECTIS',         color:'#0057a8'},
+  {id:'plomberie',   nom:'Plomberie Sanitaire',    expertise:'Génie Climatique', color:'#1e8a5e'},
+  {id:'eclairage',   nom:'Éclairage',              expertise:'Éclairage',        color:'#f0b800'},
+  {id:'incendie',    nom:'Sécurité Incendie',      expertise:'CONECTIS',         color:'#cc2222'},
+  {id:'intrusion',   nom:'Anti-Intrusion',         expertise:'CONECTIS',         color:'#5a3e8a'},
+  {id:'courantfaible',nom:'Réseau Courant Faible', expertise:'CONECTIS',         color:'#1a7a9e'},
+  {id:'pv',          nom:'Photovoltaïque',         expertise:'Photovoltaïque',   color:'#3a9e3a'},
+  {id:'irve',        nom:'IRVE',                   expertise:'IRVE',             color:'#0066cc'}
+];
+
+const EXP_COLORS = {
+  'Éclairage':'#f0b800','CONECTIS':'#5a3e8a',
+  'Génie Climatique':'#e65100','Photovoltaïque':'#3a9e3a','IRVE':'#0066cc'
+};
+const EXP_EMAILS = {
+  'Éclairage':'eclairage@rexel.fr','CONECTIS':'conectis@rexel.fr',
+  'Génie Climatique':'genieclim@rexel.fr','Photovoltaïque':'pv@rexel.fr','IRVE':'irve@rexel.fr'
+};
+
+// ── Init ──
+function initStorage() {
+  try { projects = JSON.parse(localStorage.getItem('rx_proj')||'[]'); } catch{projects=[];}
+  try {
+    const k = localStorage.getItem('rx_keys');
+    if (k) { keys = JSON.parse(k); }
+    else {
+      keys = [
+        {key:'ADMIN-2024',type:'admin',name:'Administrateur',uses:0,maxUses:null,active:true},
+        {key:'TEAM-REXEL',type:'team', name:'Équipe interne', uses:0,maxUses:null,active:true}
+      ];
+      localStorage.setItem('rx_keys', JSON.stringify(keys));
+    }
+  } catch{keys=[];}
+}
+initStorage();
+
+// ══════════════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════════════
+function doLogin() {
+  const k    = document.getElementById('loginKey').value.trim();
+  const api  = document.getElementById('loginApiKey').value.trim();
+  const err  = document.getElementById('loginErr');
+
+  if (!api || !api.startsWith('sk-ant')) {
+    err.textContent = 'Clé API Anthropic invalide. Elle doit commencer par sk-ant-';
+    err.classList.add('show'); return;
+  }
+
+  const found = keys.find(x => x.key === k && x.active);
+  if (!found) {
+    err.textContent = 'Clé d\'accès incorrecte ou expirée.';
+    err.classList.add('show'); return;
+  }
+  if (found.type==='client' && found.maxUses!==null && found.uses>=found.maxUses) {
+    err.textContent = 'Cette clé a atteint son nombre maximum d\'utilisations.';
+    err.classList.add('show'); return;
+  }
+
+  // Incrémenter usage client
+  if (found.type==='client') {
+    keys = keys.map(x => x.key===k ? {...x,uses:x.uses+1} : x);
+    localStorage.setItem('rx_keys', JSON.stringify(keys));
+  }
+
+  API_KEY = api;
+  currentUser = found;
+  err.classList.remove('show');
+
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  document.getElementById('uName').textContent = found.name;
+  const badge = document.getElementById('uBadge');
+  badge.textContent = found.type==='admin'?'Admin':found.type==='team'?'Équipe':'Client';
+  badge.className = 'u-badge' + (found.type==='team'?' team':found.type==='client'?' client':'');
+
+  if (found.type==='admin') {
+    document.getElementById('nav-admin').style.display = 'flex';
+    document.getElementById('sl-admin').style.display = 'flex';
+    renderKeysTable();
+  }
+
+  renderProjects();
+  goTo('projets');
+}
+
+function doLogout() {
+  API_KEY = ''; currentUser = null;
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('loginKey').value = '';
+  document.getElementById('loginApiKey').value = '';
+}
+
+// ══════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════
+function goTo(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.t-btn,.sb-link').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-'+name).classList.add('active');
+  const nb = document.getElementById('nav-'+name);
+  const sb = document.getElementById('sl-'+name);
+  if (nb) nb.classList.add('active');
+  if (sb) sb.classList.add('active');
+}
+
+// ══════════════════════════════════════════════════
+// API IA — avec la clé de session
+// ══════════════════════════════════════════════════
+async function callIA(prompt) {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': API_KEY,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      messages: [{role:'user', content:prompt}]
+    })
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    if (res.status===401) throw new Error('Clé API invalide (401). Reconnectez-vous avec une clé valide.');
+    if (res.status===429) throw new Error('Trop de requêtes (429). Attendez 30s et réessayez.');
+    throw new Error(`API ${res.status} : ${data?.error?.message||JSON.stringify(data)}`);
+  }
+  return data.content[0].text.trim();
+}
+
+function parseJSON(raw) {
+  let s = raw.replace(/```json|```/g,'').trim();
+  const a = s.indexOf('{')!==-1 ? s.indexOf('{') : s.indexOf('[');
+  const b = s.lastIndexOf('}')>s.lastIndexOf(']') ? s.lastIndexOf('}') : s.lastIndexOf(']');
+  if (a===-1||b===-1) throw new Error('JSON introuvable dans : '+s.substring(0,200));
+  return JSON.parse(s.substring(a,b+1));
+}
+
+// ══════════════════════════════════════════════════
+// EXTRACTION FICHIERS
+// ══════════════════════════════════════════════════
+async function handleCCTP(e) {
+  const file = e.target.files[0]; if(!file) return;
+  await extractFile(file, 'cctp');
+}
+async function handleDWG(e) {
+  const file = e.target.files[0]; if(!file) return;
+  const n = file.name.toLowerCase();
+  if (n.endsWith('.txt')) {
+    document.getElementById('planText').value = await file.text();
+  } else {
+    document.getElementById('planText').value = `Plan chargé : ${file.name}`;
+  }
+  document.getElementById('dwgOk').classList.add('show');
+  document.getElementById('dropDWG').classList.add('has-file');
+  showToast(`✓ Plan ${file.name} chargé`);
+}
+
+// Drag & drop
+['dropCCTP','dropDWG'].forEach(id => {
+  const z = document.getElementById(id);
+  z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('has-file'); });
+  z.addEventListener('dragleave', () => {});
+  z.addEventListener('drop', async e => {
+    e.preventDefault();
+    const file = e.dataTransfer.files[0]; if(!file) return;
+    if (id==='dropCCTP') await extractFile(file,'cctp');
+    else { document.getElementById('fileDWG').files = e.dataTransfer.files; handleDWG({target:{files:e.dataTransfer.files}}); }
+  });
+});
+
+async function extractFile(file, type) {
+  const n = file.name.toLowerCase();
+  const okEl  = document.getElementById(type==='cctp'?'cctpOk':'dwgOk');
+  const zoneEl = document.getElementById(type==='cctp'?'dropCCTP':'dropDWG');
+  okEl.textContent = '⏳ Extraction en cours…';
+  okEl.classList.add('show');
+
+  try {
+    let text = '';
+
+    if (n.endsWith('.zip')) {
+      const zip = await JSZip.loadAsync(await file.arrayBuffer());
+      for (const [name, entry] of Object.entries(zip.files)) {
+        if (entry.dir) continue;
+        const nl = name.toLowerCase();
+        if (nl.endsWith('.txt')) {
+          text += `\n[${name}]\n` + await entry.async('string') + '\n';
+        } else if (nl.endsWith('.pdf')) {
+          const ab = await entry.async('arraybuffer');
+          text += `\n[${name}]\n` + await pdfToText(ab) + '\n';
+        } else if (nl.endsWith('.docx')) {
+          const ab = await entry.async('arraybuffer');
+          text += `\n[${name}]\n` + await docxToText(ab) + '\n';
+        }
+      }
+      okEl.textContent = `✓ ZIP extrait`;
+
+    } else if (n.endsWith('.pdf')) {
+      showToast('⏳ Extraction PDF…');
+      text = await pdfToText(await file.arrayBuffer());
+      okEl.textContent = `✓ PDF extrait (${text.length} car.)`;
+
+    } else if (n.endsWith('.docx')) {
+      text = await docxToText(await file.arrayBuffer());
+      okEl.textContent = `✓ DOCX extrait (${text.length} car.)`;
+
+    } else if (n.endsWith('.txt')) {
+      text = await file.text();
+      okEl.textContent = `✓ TXT chargé`;
+    }
+
+    if (type==='cctp') document.getElementById('cctpText').value = text;
+    else document.getElementById('planText').value = text;
+    zoneEl.classList.add('has-file');
+    showToast(`✓ ${file.name} extrait`);
+
+  } catch(err) {
+    okEl.textContent = '⚠ Erreur — collez le texte manuellement';
+    showToast('⚠ ' + err.message);
+  }
+}
+
+async function pdfToText(arrayBuffer) {
+  if (!window.pdfjsLib) throw new Error('PDF.js non disponible');
+  const pdf = await pdfjsLib.getDocument({data:arrayBuffer}).promise;
+  let text = '';
+  for (let p=1; p<=pdf.numPages; p++) {
+    const page = await pdf.getPage(p);
+    const c = await page.getTextContent();
+    text += c.items.map(i=>i.str).join(' ') + '\n';
+    if (p%5===0) showToast(`⏳ Lecture PDF : ${p}/${pdf.numPages} pages…`);
+  }
+  return text.trim();
+}
+
+async function docxToText(arrayBuffer) {
+  const zip = await JSZip.loadAsync(arrayBuffer);
+  const xml = await zip.files['word/document.xml'].async('string');
+  return xml
+    .replace(/<w:p[ >]/g,'\n<w:p ')
+    .replace(/<[^>]+>/g,'')
+    .replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>')
+    .replace(/&apos;/g,"'").replace(/&quot;/g,'"')
+    .replace(/\n{3,}/g,'\n\n').trim();
+}
+
+// ══════════════════════════════════════════════════
+// MOTEUR D'ANALYSE — 4 ÉTAPES
+// ══════════════════════════════════════════════════
+function setStep(id, state) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = 'step-row ' + state;
+  let sp = el.querySelector('.spinner');
+  if (state==='running') {
+    if (!sp) { sp=document.createElement('div'); sp.className='spinner'; el.appendChild(sp); }
+  } else if (sp) sp.remove();
+  const icon = el.querySelector('.step-icon');
+  if (state==='done' && icon) icon.textContent = '✓';
+  if (state==='error' && icon) icon.textContent = '✗';
+}
+
+function setProgress(label, pct) {
+  document.getElementById('progLabel').textContent = label;
+  document.getElementById('progPct').textContent = pct + '%';
+  document.getElementById('progBar').style.width = pct + '%';
+}
+
+async function launchAnalysis() {
+  const cctp = document.getElementById('cctpText').value.trim();
+  const plan = document.getElementById('planText').value.trim();
+  if (!cctp) { showToast('⚠ Importez ou collez un CCTP'); return; }
+
+  document.getElementById('analyzeBtn').disabled = true;
+  document.getElementById('loaderWrap').classList.add('show');
+  goTo('analyse');
+  document.getElementById('analyseActions').style.display = 'none';
+
+  ['ls1','ls2','ls3','ls4'].forEach(s => setStep(s,'pending'));
+
+  // Découpage en segments de 4000 chars
+  const CHUNK = 4000;
+  const chunks = [];
+  for (let i=0; i<cctp.length; i+=CHUNK) chunks.push(cctp.substring(i,i+CHUNK));
+
+  try {
+    // ─── ÉTAPE 1 : DÉCAPAGE ───
+    setStep('ls1','running');
+    setProgress(`Étape 1 — Lecture segment 0/${chunks.length}…`, 0);
+
+    const lotsNoms = LOTS_FIXES.map(l=>`${l.id}="${l.nom}"`).join(', ');
+    const cumul = {};
+    LOTS_FIXES.forEach(l => {cumul[l.id]={present:false,texte:''};});
+    let horsListe = [];
+
+    for (let ci=0; ci<chunks.length; ci++) {
+      setProgress(`Étape 1 — Segment ${ci+1}/${chunks.length}…`, Math.round((ci/chunks.length)*24));
+      try {
+        const raw = await callIA(`Expert BTP. Segment ${ci+1}/${chunks.length}.
+Lots : ${lotsNoms}
+Réponds UNIQUEMENT JSON sans markdown :
+{"lots":{"cvc":{"p":false,"t":""},"elec":{"p":false,"t":""},"plomberie":{"p":false,"t":""},"eclairage":{"p":false,"t":""},"incendie":{"p":false,"t":""},"intrusion":{"p":false,"t":""},"courantfaible":{"p":false,"t":""},"pv":{"p":false,"t":""},"irve":{"p":false,"t":""}},"autres":[]}
+SEGMENT:
+${chunks[ci]}`);
+        const p = parseJSON(raw);
+        LOTS_FIXES.forEach(l => {
+          const d = p.lots?.[l.id];
+          if (d?.p) { cumul[l.id].present=true; if(d.t) cumul[l.id].texte+='\n'+d.t; }
+        });
+        if (p.autres?.length) horsListe=[...new Set([...horsListe,...p.autres])];
+      } catch(e) { console.warn('Segment '+ci, e); }
+    }
+
+    const lotsP = LOTS_FIXES.filter(l => cumul[l.id].present);
+    const lotsA = LOTS_FIXES.filter(l => !cumul[l.id].present);
+    setStep('ls1','done');
+    setProgress(`Étape 1 ✓ — ${lotsP.length} lot(s) détecté(s)`, 25);
+
+    // Affichage intermédiaire
+    renderStep1(lotsP, lotsA, horsListe);
+
+    if (!lotsP.length) throw new Error('Aucun lot détecté. Vérifiez le contenu du CCTP.');
+
+    // ─── ÉTAPE 2 : ANALYSE DÉTAILLÉE ───
+    setStep('ls2','running');
+    const lotsAnalyses = [];
+
+    for (let i=0; i<lotsP.length; i++) {
+      const lot = lotsP[i];
+      setProgress(`Étape 2 — ${lot.nom} (${i+1}/${lotsP.length})…`, 25+Math.round((i/lotsP.length)*25));
+      updateLotProgress(lot.id, `🔍 Analyse équipements…`);
+      const texte = cumul[lot.id].texte.trim().substring(0,3000);
+      const raw = await callIA(`Expert BTP ${lot.expertise}. Lot:"${lot.nom}".
+Réponds UNIQUEMENT JSON sans markdown :
+{"description":"","equipements":[{"cat":"","des":"","ref":"","u":""}],"materiaux":[{"des":"","det":"","u":""}],"accessoires":[{"des":"","det":"","u":""}],"mo":[{"poste":"","u":""}],"normes":[],"attention":[]}
+CCTP: ${texte||'Analyser selon règles de l\'art pour ce lot'}`);
+      lotsAnalyses.push({...lot, analyse:parseJSON(raw)});
+    }
+
+    setStep('ls2','done');
+    setProgress(`Étape 2 ✓`, 50);
+
+    // ─── ÉTAPE 3 : QUANTIFICATION DPGF ───
+    setStep('ls3','running');
+    const lotsQ = [];
+
+    for (let i=0; i<lotsAnalyses.length; i++) {
+      const lot = lotsAnalyses[i];
+      setProgress(`Étape 3 — DPGF ${lot.nom} (${i+1}/${lotsAnalyses.length})…`, 50+Math.round((i/lotsAnalyses.length)*25));
+      updateLotProgress(lot.id, `📊 Quantification DPGF…`);
+      const texte = cumul[lot.id].texte.trim().substring(0,2000);
+      const eqs = JSON.stringify((lot.analyse.equipements||[]).slice(0,6));
+      const raw = await callIA(`Économiste BTP. DPGF pour lot "${lot.nom}".
+Réponds UNIQUEMENT JSON sans markdown :
+{"dpgf":[{"poste":"1.1","des":"","u":"U","qte":0,"base":""}],"resume":""}
+CCTP: ${texte}
+Équipements: ${eqs}`);
+      lotsQ.push({...lot, quantitatifs:parseJSON(raw)});
+    }
+
+    setStep('ls3','done');
+    setProgress(`Étape 3 ✓`, 75);
+
+    // ─── ÉTAPE 4 : PLAN ───
+    let lotsFinal = lotsQ;
+
+    if (plan.length > 20) {
+      setStep('ls4','running');
+      const lotsP4 = [];
+      for (let i=0; i<lotsQ.length; i++) {
+        const lot = lotsQ[i];
+        setProgress(`Étape 4 — Plan ${lot.nom} (${i+1}/${lotsQ.length})…`, 75+Math.round((i/lotsQ.length)*25));
+        updateLotProgress(lot.id, `📐 Quantitatif plan…`);
+        const raw = await callIA(`Ingénieur BTP réglementation française. Lot:"${lot.nom}".
+Réponds UNIQUEMENT JSON sans markdown :
+{"items":[{"des":"","regle":"","formule":"","qte":0,"u":"","comm":""}],"surfaces":"","longueurs":""}
+Plan: ${plan.substring(0,1500)}
+Lot: ${lot.nom} — ${lot.expertise}`);
+        lotsP4.push({...lot, plan:parseJSON(raw)});
+      }
+      lotsFinal = lotsP4;
+      setStep('ls4','done');
+    } else {
+      setStep('ls4','done');
+      document.getElementById('ls4').querySelector('.step-icon').textContent='—';
+    }
+
+    setProgress('Analyse complète ✓', 100);
+
+    // Finalisation
+    currentAnalysis = {
+      lots: lotsFinal, lotsAbsents: lotsA, horsListe,
+      info: { nom:v('pNom'),mo:v('pMO'),adr:v('pAdr'),soc:v('pSoc'),email:v('pEmail'),date:v('pDate') }
+    };
+    selectedLots = new Set(lotsFinal.map(l=>l.id));
+
+    document.getElementById('cSoc').value   = v('pSoc');
+    document.getElementById('cEmail').value = v('pEmail');
+    document.getElementById('cProjet').value= v('pNom')||'Projet sans nom';
+
+    saveProject();
+    renderLots();
+    document.getElementById('analyseActions').style.display='flex';
+    showToast(`✓ ${lotsFinal.length} lot(s) analysés`);
+
+  } catch(err) {
+    console.error(err);
+    ['ls1','ls2','ls3','ls4'].forEach(s=>{
+      if(document.getElementById(s)?.classList.contains('running')) setStep(s,'error');
+    });
+    document.getElementById('lotsContainer').innerHTML = `
+      <div style="background:#fff5f5;border:1px solid rgba(226,0,26,.3);border-radius:8px;padding:24px">
+        <div style="font-weight:700;color:var(--red);margin-bottom:10px">❌ Erreur lors de l'analyse</div>
+        <div style="background:var(--grey-100);border-radius:4px;padding:10px 12px;font-family:monospace;font-size:.75rem;word-break:break-all;margin-bottom:14px">${err.message}</div>
+        <div style="font-size:.8rem;color:#555;line-height:1.9">
+          <b>Solutions :</b><br>
+          • <b>Clé API invalide</b> → Déconnectez-vous et reconnectez-vous avec une clé valide depuis console.anthropic.com<br>
+          • <b>429 trop de requêtes</b> → Attendez 30s et réessayez<br>
+          • <b>Réseau</b> → Ouvrez Chrome avec le raccourci spécial (voir instructions)
+        </div>
+        <div style="margin-top:14px"><button class="btn btn-red btn-sm" onclick="goTo('nouveau')">← Retour</button></div>
+      </div>`;
+  }
+
+  document.getElementById('analyzeBtn').disabled = false;
+  document.getElementById('loaderWrap').classList.remove('show');
+}
+
+function v(id) { return document.getElementById(id)?.value||''; }
+
+// ══════════════════════════════════════════════════
+// RENDU LOTS
+// ══════════════════════════════════════════════════
+function renderStep1(presents, absents, horsListe) {
+  const c = document.getElementById('lotsContainer');
+  c.innerHTML = `
+    <div style="background:#fff;border:1px solid var(--grey-300);border-radius:8px;padding:14px 18px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:7px;align-items:center">
+      <span style="font-size:.62rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#aaa;margin-right:4px">Étape 1 :</span>
+      ${presents.map(l=>`<span class="tag-green">✓ ${l.nom}</span>`).join('')}
+      ${absents.map(l=>`<span class="tag-grey">— ${l.nom}</span>`).join('')}
+      ${horsListe.length?`<span style="font-size:.7rem;color:#aaa">Hors-liste : ${horsListe.join(', ')}</span>`:''}
+    </div>
+    <div id="lotsProgress"></div>`;
+}
+
+function updateLotProgress(id, msg) {
+  let el = document.getElementById('lp-'+id);
+  const lot = LOTS_FIXES.find(l=>l.id===id);
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'lp-'+id;
+    el.style.cssText = 'background:#fff;border:1px solid var(--grey-300);border-radius:6px;padding:11px 15px;display:flex;align-items:center;gap:12px;font-size:.8rem;margin-bottom:8px;';
+    document.getElementById('lotsProgress')?.appendChild(el);
+  }
+  el.innerHTML = `
+    <div style="width:5px;height:32px;border-radius:3px;background:${lot?.color||'#ccc'};flex-shrink:0"></div>
+    <div style="flex:1"><div style="font-weight:700">${lot?.nom||id}</div><div style="color:var(--grey-500);font-size:.72rem">${msg}</div></div>
+    <div class="spinner"></div>`;
+}
+
+function renderLots() {
+  if (!currentAnalysis) return;
+  const c = document.getElementById('lotsContainer');
+  const { lots, lotsAbsents, horsListe } = currentAnalysis;
+
+  c.innerHTML = `
+    <div style="background:#fff;border:1px solid var(--grey-300);border-radius:8px;padding:13px 18px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:7px;align-items:center">
+      ${lots.map(l=>`<span class="tag-green">✓ ${l.nom}</span>`).join('')}
+      ${(lotsAbsents||[]).map(l=>`<span class="tag-grey">— ${l.nom}</span>`).join('')}
+      ${horsListe?.length?`<span style="font-size:.7rem;color:#aaa">Hors-liste : ${horsListe.join(', ')}</span>`:''}
+    </div>
+    ${lots.map((lot,i) => renderLotCard(lot,i)).join('')}`;
+}
+
+function renderLotCard(lot, i) {
+  const a = lot.analyse||{};
+  const q = lot.quantitatifs||{};
+  const p = lot.plan||null;
+  const chip = lot.expertise==='Éclairage'?'chip-eclairage':lot.expertise==='CONECTIS'?'chip-conectis':lot.expertise==='Génie Climatique'?'chip-genie':lot.expertise==='Photovoltaïque'?'chip-pv':'chip-irve';
+  const sel = selectedLots.has(lot.id);
+  return `
+  <div class="lot-card" style="animation-delay:${i*.05}s">
+    <div class="lot-head" style="border-left:5px solid ${lot.color}" onclick="toggleLotCard('${lot.id}')">
+      <div class="lot-cb ${sel?'on':''}" id="cb-${lot.id}" onclick="event.stopPropagation();toggleSel('${lot.id}')">${sel?'✓':''}</div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="lot-name">${lot.nom}</span>
+          <span class="lot-exp-tag ${chip}">${lot.expertise}</span>
+        </div>
+        <div class="lot-resume">${a.description||''}</div>
+      </div>
+      <div class="lot-badges">
+        ${a.equipements?.length?`<span class="lot-badge">${a.equipements.length} équip.</span>`:''}
+        ${q.dpgf?.length?`<span class="lot-badge">${q.dpgf.length} postes</span>`:''}
+        ${p?`<span class="lot-badge blue">Plan ✓</span>`:''}
+      </div>
+      <button class="toggle-btn" id="tog-${lot.id}">▼</button>
+    </div>
+    <div class="lot-body" id="body-${lot.id}">
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+        <div class="detail-section">
+          <div class="detail-label">Description technique</div>
+          <div style="font-size:.82rem;line-height:1.7;color:#333">${a.description||'—'}</div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">Normes & points d'attention</div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px">${(a.normes||[]).map(n=>`<span class="norm-chip">${n}</span>`).join('')}</div>
+          ${(a.attention||[]).map(p=>`<div class="point-item">${p}</div>`).join('')}
+        </div>
+      </div>
+
+      ${a.equipements?.length?`
+      <div class="detail-section">
+        <div class="detail-label">Équipements principaux</div>
+        <table class="tbl">
+          <thead><tr><th>Catégorie</th><th>Désignation</th><th>Marque / Réf.</th><th>Unité</th></tr></thead>
+          <tbody>${a.equipements.map((e,j)=>`<tr><td style="color:#888;font-size:.72rem">${e.cat||''}</td><td style="font-weight:600">${e.des||''}</td><td style="color:var(--red);font-size:.75rem">${e.ref||''}</td><td style="text-align:center;color:#888">${e.u||''}</td></tr>`).join('')}</tbody>
+        </table>
+      </div>`:''}
+
+      ${a.materiaux?.length?`
+      <div class="detail-section">
+        <div class="detail-label">Matériaux</div>
+        <table class="tbl">
+          <thead><tr><th>Désignation</th><th>Détail</th><th>Unité</th></tr></thead>
+          <tbody>${a.materiaux.map((m,j)=>`<tr><td style="font-weight:600">${m.des||''}</td><td style="color:#666;font-size:.75rem">${m.det||''}</td><td style="text-align:center;color:#888">${m.u||''}</td></tr>`).join('')}</tbody>
+        </table>
+      </div>`:''}
+
+      ${a.mo?.length?`
+      <div class="detail-section">
+        <div class="detail-label">Main d'œuvre</div>
+        <table class="tbl">
+          <thead><tr><th>Poste</th><th>Unité</th></tr></thead>
+          <tbody>${a.mo.map(m=>`<tr><td style="font-weight:600">${m.poste||''}</td><td style="color:#888">${m.u||''}</td></tr>`).join('')}</tbody>
+        </table>
+      </div>`:''}
+
+      ${q.dpgf?.length?`
+      <div class="detail-section">
+        <div class="detail-label">Tableau DPGF — Quantitatifs</div>
+        <table class="tbl">
+          <thead><tr><th class="dark">Poste</th><th class="dark">Désignation</th><th class="dark">Unité</th><th class="dark" style="text-align:right">Quantité</th><th class="dark">Base de calcul</th></tr></thead>
+          <tbody>${q.dpgf.map((d,j)=>`<tr>
+            <td style="color:#999;font-size:.72rem">${d.poste||''}</td>
+            <td style="font-weight:600">${d.des||d.designation||''}</td>
+            <td style="text-align:center;color:#666">${d.u||d.unite||''}</td>
+            <td style="text-align:right;font-weight:700;color:var(--red)">${d.qte||d.quantite||'—'}</td>
+            <td style="color:#888;font-size:.72rem;font-style:italic">${d.base||d.commentaire||''}</td>
+          </tr>`).join('')}</tbody>
+        </table>
+        ${q.resume||q.total_resume?`<div style="margin-top:6px;font-size:.78rem;color:#555;padding:7px 12px;background:#fff;border:1px solid #e0e0e0;border-radius:4px">📊 ${q.resume||q.total_resume}</div>`:''}
+      </div>`:''}
+
+      ${p?.items?.length?`
+      <div class="detail-section">
+        <div class="detail-label" style="color:var(--blue)">Quantitatifs plan — Règles réglementaires FR</div>
+        ${p.surfaces?`<div style="font-size:.75rem;color:var(--blue);margin-bottom:8px;padding:6px 10px;background:rgba(0,102,204,.05);border-left:3px solid var(--blue)">📐 ${p.surfaces}${p.longueurs?' · '+p.longueurs:''}</div>`:''}
+        <table class="tbl">
+          <thead><tr><th class="blue-h">Désignation</th><th class="blue-h">Règle appliquée</th><th class="blue-h">Formule</th><th class="blue-h" style="text-align:right">Qté</th><th class="blue-h">Unité</th></tr></thead>
+          <tbody>${p.items.map((r,j)=>`<tr>
+            <td style="font-weight:600">${r.des||''}</td>
+            <td style="color:var(--blue);font-size:.72rem;font-weight:600">${r.regle||''}</td>
+            <td style="color:#666;font-size:.72rem;font-style:italic">${r.formule||''}</td>
+            <td style="text-align:right;font-weight:700;color:var(--blue)">${r.qte||'—'}</td>
+            <td style="text-align:center;color:#888">${r.u||''}</td>
+          </tr>`).join('')}</tbody>
+        </table>
+      </div>`:''}
+    </div>
+  </div>`;
+}
+
+function toggleLotCard(id) {
+  const body = document.getElementById('body-'+id);
+  const tog  = document.getElementById('tog-'+id);
+  const open = body.classList.toggle('open');
+  tog?.classList.toggle('open', open);
+}
+
+function toggleSel(id) {
+  if (selectedLots.has(id)) selectedLots.delete(id);
+  else selectedLots.add(id);
+  const cb = document.getElementById('cb-'+id);
+  cb?.classList.toggle('on', selectedLots.has(id));
+  if (cb) cb.textContent = selectedLots.has(id)?'✓':'';
+}
+
+function selectAll()   { currentAnalysis?.lots.forEach(l=>selectedLots.add(l.id));   renderLots(); }
+function deselectAll() { selectedLots.clear(); renderLots(); }
+
+// ══════════════════════════════════════════════════
+// CONSULTATION EMAILS
+// ══════════════════════════════════════════════════
+function renderEmails() {
+  if (!currentAnalysis?.lots) return;
+  const soc    = document.getElementById('cSoc').value||'[votre société]';
+  const email  = document.getElementById('cEmail').value||'[votre email]';
+  const tel    = document.getElementById('cTel').value||'';
+  const projet = document.getElementById('cProjet').value||'[projet]';
+  const date   = currentAnalysis.info?.date ? new Date(currentAnalysis.info.date).toLocaleDateString('fr-FR') : '[date]';
+
+  const lots = currentAnalysis.lots.filter(l => selectedLots.has(l.id));
+  const grouped = {};
+  lots.forEach(l => { if(!grouped[l.expertise]) grouped[l.expertise]=[]; grouped[l.expertise].push(l); });
+  const exps = Object.keys(grouped);
+
+  document.getElementById('emailTabs').innerHTML = exps.map((e,i)=>`
+    <div class="e-tab ${i===0?'active':''}" id="etab-${i}" onclick="switchEmailTab(${i},${exps.length})">
+      <div style="width:8px;height:8px;border-radius:50%;background:${EXP_COLORS[e]||'#888'}"></div>
+      ${e} <span style="opacity:.5;font-size:.68rem">(${grouped[e].length})</span>
+    </div>`).join('');
+
+  document.getElementById('emailPanels').innerHTML = exps.map((exp,i)=>{
+    const lots = grouped[exp];
+    const to = EXP_EMAILS[exp]||'contact@rexel.fr';
+    return `
+    <div class="email-panel ${i===0?'show':''}" id="ep-${i}" style="display:${i===0?'block':'none'}">
+      <div class="email-box">
+        <div class="email-hdr">
+          <span class="lbl">À :</span><span>${to}</span>
+          <span class="lbl">De :</span><span>${email}</span>
+          <span class="lbl">Objet :</span><span style="font-weight:600">Demande de consultation — ${exp} — ${projet}</span>
+          <span class="lbl">Date :</span><span>${new Date().toLocaleDateString('fr-FR')}</span>
+        </div>
+        <div class="email-body">
+          <p>Madame, Monsieur,</p>
+          <p style="margin-top:8px;color:#555">Dans le cadre du projet <strong>${projet}</strong>, nous vous sollicitons pour une offre de prix sur les lots suivants :</p>
+          ${lots.map(lot=>{
+            const d=lot.analyse||{};
+            const q=lot.quantitatifs||{};
+            return `<div class="e-lot-block">
+              <div class="e-lot-title">${lot.nom}</div>
+              <div class="e-row"><span class="k">Description :</span><span>${d.description||'—'}</span></div>
+              ${q.resume||q.total_resume?`<div class="e-row"><span class="k">Quantités :</span><span style="color:var(--blue)">${q.resume||q.total_resume}</span></div>`:''}
+              ${d.normes?.length?`<div class="e-row"><span class="k">Normes :</span><span>${d.normes.join(', ')}</span></div>`:''}
+            </div>`;
+          }).join('')}
+          <p style="margin-top:14px">Merci de nous retourner votre offre avant le <strong>${date}</strong>.</p>
+          <p style="margin-top:6px;color:#555">Cordialement,</p>
+          <p style="font-weight:600">${soc}${tel?' — '+tel:''}</p>
+        </div>
+        <div class="email-sig">${soc}${email?' · '+email:''}${tel?' · '+tel:''}</div>
+      </div>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="btn btn-red btn-sm" onclick="copyEmailText(${i})">📋 Copier</button>
+        <button class="btn btn-dark btn-sm" onclick="downloadEmailText(${i},'${exp}')">⬇ Télécharger</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function switchEmailTab(idx, total) {
+  for(let i=0;i<total;i++){
+    document.getElementById('etab-'+i)?.classList.toggle('active',i===idx);
+    const ep=document.getElementById('ep-'+i);
+    if(ep) ep.style.display=i===idx?'block':'none';
+  }
+}
+
+function getEmailText(idx) {
+  const panel=document.getElementById('ep-'+idx);
+  return panel ? panel.querySelector('.email-hdr').innerText+'\n\n'+panel.querySelector('.email-body').innerText : '';
+}
+
+function copyEmailText(idx){ navigator.clipboard.writeText(getEmailText(idx)); showToast('✓ Email copié'); }
+function downloadEmailText(idx,exp){ dlText(getEmailText(idx),`email_rexel_${exp.replace(/\s/g,'_')}.txt`); }
+
+function copyAll(){
+  const panels=document.querySelectorAll('[id^="ep-"]');
+  let all='';
+  panels.forEach(p=>{ all+=p.querySelector('.email-hdr').innerText+'\n\n'+p.querySelector('.email-body').innerText+'\n\n'+'═'.repeat(60)+'\n\n'; });
+  navigator.clipboard.writeText(all);
+  showToast('✓ Tous les emails copiés');
+}
+function downloadAll(){
+  const panels=document.querySelectorAll('[id^="ep-"]');
+  let all=`CONSULTATIONS REXEL — ${new Date().toLocaleDateString('fr-FR')}\n\n`;
+  panels.forEach(p=>{ all+=p.querySelector('.email-hdr').innerText+'\n\n'+p.querySelector('.email-body').innerText+'\n\n'+'═'.repeat(60)+'\n\n'; });
+  dlText(all,'consultations_rexel.txt');
+}
+function dlText(text,name){
+  const b=new Blob([text],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; a.click();
+  showToast('✓ Téléchargé');
+}
+
+// ══════════════════════════════════════════════════
+// PROJETS
+// ══════════════════════════════════════════════════
+function saveProject(){
+  if(!currentAnalysis) return;
+  const proj={
+    id:Date.now(), nom:currentAnalysis.info.nom||'Projet sans nom',
+    date:new Date().toLocaleDateString('fr-FR'),
+    lots:currentAnalysis.lots.map(l=>({id:l.id,nom:l.nom,expertise:l.expertise})),
+    data:currentAnalysis
+  };
+  projects=[proj,...projects.filter(p=>p.nom!==proj.nom)].slice(0,20);
+  localStorage.setItem('rx_proj',JSON.stringify(projects));
+  renderProjects();
+}
+
+function renderProjects(){
+  const grid=document.getElementById('projGrid');
+  const empty=document.getElementById('projEmpty');
+  const show=projects;
+  empty.style.display=show.length?'none':'block';
+  grid.innerHTML=show.map(p=>`
+    <div class="proj-card" onclick="loadProject(${p.id})">
+      <div style="position:absolute;top:10px;right:10px">
+        <button class="btn btn-out btn-sm" onclick="event.stopPropagation();delProject(${p.id})">suppr.</button>
+      </div>
+      <div class="pc-name">${p.nom}</div>
+      <div class="pc-date">${p.date} · ${p.lots.length} lots</div>
+      <div class="pc-tags">
+        ${[...new Set(p.lots.map(l=>l.expertise))].map(e=>`
+          <span style="background:${EXP_COLORS[e]||'#888'}18;border:1px solid ${EXP_COLORS[e]||'#888'}40;color:${EXP_COLORS[e]||'#888'};padding:2px 8px;border-radius:100px;font-size:.68rem;font-weight:600">${e}</span>
+        `).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function loadProject(id){
+  const p=projects.find(x=>x.id===id); if(!p) return;
+  currentAnalysis=p.data;
+  selectedLots=new Set(p.data.lots.map(l=>l.id));
+  document.getElementById('cSoc').value=p.data.info?.soc||'';
+  document.getElementById('cEmail').value=p.data.info?.email||'';
+  document.getElementById('cProjet').value=p.data.info?.nom||'';
+  renderLots();
+  document.getElementById('analyseActions').style.display='flex';
+  goTo('analyse');
+  showToast(`"${p.nom}" ouvert`);
+}
+function delProject(id){
+  projects=projects.filter(p=>p.id!==id);
+  localStorage.setItem('rx_proj',JSON.stringify(projects));
+  renderProjects(); showToast('Projet supprimé');
+}
+
+// ══════════════════════════════════════════════════
+// ADMIN
+// ══════════════════════════════════════════════════
+function toggleMaxUses(){
+  document.getElementById('maxUsesGroup').style.display=
+    document.getElementById('nkType').value==='client'?'flex':'none';
+}
+function createKey(){
+  const name=document.getElementById('nkName').value.trim();
+  const type=document.getElementById('nkType').value;
+  if(!name){ showToast('⚠ Nom requis'); return; }
+  const k=document.getElementById('nkCustom').value.trim()||
+    (type==='team'?'TEAM-':'CLI-')+Math.random().toString(36).substring(2,8).toUpperCase();
+  if(keys.find(x=>x.key===k)){ showToast('Clé déjà existante'); return; }
+  const maxUses=type==='client'?+document.getElementById('nkMax').value:null;
+  keys=[...keys,{key:k,type,name,uses:0,maxUses,active:true}];
+  localStorage.setItem('rx_keys',JSON.stringify(keys));
+  renderKeysTable();
+  navigator.clipboard?.writeText(k);
+  showToast(`✓ Clé "${k}" créée et copiée`);
+  document.getElementById('nkName').value='';
+  document.getElementById('nkCustom').value='';
+}
+function deleteKey(k){
+  keys=keys.filter(x=>x.key!==k);
+  localStorage.setItem('rx_keys',JSON.stringify(keys));
+  renderKeysTable(); showToast('Clé supprimée');
+}
+function renderKeysTable(){
+  document.getElementById('keysBody').innerHTML=keys.map((k,i)=>`
+    <tr>
+      <td><span class="key-code" onclick="navigator.clipboard?.writeText('${k.key}');showToast('Clé copiée')">${k.key}</span></td>
+      <td><span class="k-badge kb-${k.type}">${k.type}</span></td>
+      <td>${k.name}</td>
+      <td style="font-size:.78rem">${k.type==='client'?k.uses+' / '+(k.maxUses||'∞'):'—'}</td>
+      <td style="font-size:.78rem;font-weight:600;color:${k.type==='client'&&k.maxUses&&k.uses>=k.maxUses?'#c00':k.type==='client'?'var(--green)':'#888'}">
+        ${k.type==='client'&&k.maxUses?k.uses>=k.maxUses?'Expirée':(k.maxUses-k.uses)+' restante(s)':'Illimitée'}
+      </td>
+      <td>${k.type!=='admin'?`<button class="btn btn-out btn-sm" onclick="deleteKey('${k.key}')">suppr.</button>`:''}</td>
+    </tr>`).join('');
+}
+
+// ══════════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════════
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+// Init rendu consultation quand on arrive sur l'onglet
+document.getElementById('nav-consultation').addEventListener('click', ()=>setTimeout(renderEmails,100));
+document.getElementById('sl-consultation').addEventListener('click', ()=>setTimeout(renderEmails,100));
+</script>
+</body>
+</html>
