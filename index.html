@@ -587,25 +587,59 @@ function goTo(name) {
 // API IA — avec la clé de session
 // ══════════════════════════════════════════════════
 async function callIA(prompt) {
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
+  // Payload pour l'API Anthropic
+  const payload = {
+    model: 'claude-sonnet-4-20250514',
+    max_tokens: 1000,
+    messages: [{role:'user', content:prompt}]
+  };
+
+  // Tentative 1 : appel direct avec header browser-access
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': API_KEY,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify(payload)
+    });
+    if (res.ok) {
+      const data = await res.json();
+      return data.content[0].text.trim();
+    }
+    const data = await res.json();
+    if (res.status===401) throw new Error('Clé API invalide (401).');
+    if (res.status===429) throw new Error('Trop de requêtes (429) — attendez 30s.');
+    throw new Error(`API ${res.status} : ${data?.error?.message||JSON.stringify(data)}`);
+  } catch(e) {
+    // Si erreur réseau/CORS, on tente le proxy
+    if (!e.message.includes('401') && !e.message.includes('429')) {
+      return await callIAViaProxy(prompt, payload);
+    }
+    throw e;
+  }
+}
+
+async function callIAViaProxy(prompt, payload) {
+  // Proxy CORS public qui relaie vers Anthropic
+  const PROXY = 'https://corsproxy.io/?url=https://api.anthropic.com/v1/messages';
+  const res = await fetch(PROXY, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'x-api-key': API_KEY,
-      'anthropic-version': '2023-06-01',
-      'anthropic-dangerous-direct-browser-access': 'true'
+      'anthropic-version': '2023-06-01'
     },
-    body: JSON.stringify({
-      model: 'claude-sonnet-4-20250514',
-      max_tokens: 1000,
-      messages: [{role:'user', content:prompt}]
-    })
+    body: JSON.stringify(payload)
   });
   const data = await res.json();
   if (!res.ok) {
-    if (res.status===401) throw new Error('Clé API invalide (401). Reconnectez-vous avec une clé valide.');
-    if (res.status===429) throw new Error('Trop de requêtes (429). Attendez 30s et réessayez.');
-    throw new Error(`API ${res.status} : ${data?.error?.message||JSON.stringify(data)}`);
+    if (res.status===401) throw new Error('Clé API invalide (401).');
+    if (res.status===429) throw new Error('Trop de requêtes (429) — attendez 30s.');
+    throw new Error(`Proxy API ${res.status} : ${data?.error?.message||JSON.stringify(data)}`);
   }
   return data.content[0].text.trim();
 }
