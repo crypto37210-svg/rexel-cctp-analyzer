@@ -228,6 +228,42 @@ body{font-family:'Source Sans 3',sans-serif;background:var(--grey-100);color:var
 .tag-grey{background:var(--grey-100);border:1px solid var(--grey-300);color:var(--grey-500);padding:3px 9px;border-radius:100px;font-size:.7rem;}
 
 @media(max-width:900px){.sidebar{display:none;}.upload-grid{grid-template-columns:1fr;}.fg-3{grid-template-columns:1fr;}.fg-2{grid-template-columns:1fr;}}
+
+/* ── IMPLANTATION ── */
+.impl-layout{display:grid;grid-template-columns:1fr 360px;gap:16px;align-items:start;}
+.impl-canvas-wrap{background:#fff;border:1px solid var(--grey-300);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;}
+.impl-toolbar{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--grey-300);background:var(--grey-50);flex-wrap:wrap;align-items:center;}
+.impl-canvas-area{position:relative;overflow:hidden;height:520px;background:#e4e4e4;cursor:crosshair;}
+.impl-canvas-area canvas{display:block;position:absolute;top:0;left:0;}
+.impl-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#bbb;pointer-events:none;}
+.impl-empty .ei2{font-size:2.8rem;margin-bottom:12px;opacity:.35;}
+.impl-empty p{font-size:.82rem;line-height:1.7;}
+.impl-empty .ei-btn{pointer-events:auto;margin-top:14px;}
+.impl-panel{display:flex;flex-direction:column;gap:12px;}
+.device-palette{background:#fff;border:1px solid var(--grey-300);border-radius:8px;padding:14px;}
+.dp-title{font-size:.62rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#aaa;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;}
+.dp-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.dp-btn{display:flex;align-items:center;gap:6px;padding:6px 9px;border:2px solid transparent;border-radius:6px;cursor:pointer;font-family:inherit;font-size:.7rem;font-weight:600;background:var(--grey-50);color:var(--grey-700);transition:all .15s;text-align:left;line-height:1.3;}
+.dp-btn:hover{background:#f0f0f0;}
+.dp-btn.selected{color:#fff!important;border-color:transparent!important;}
+.dp-hint{margin-top:9px;font-size:.68rem;color:#bbb;line-height:1.5;}
+.impl-devices-list{max-height:200px;overflow-y:auto;margin-top:6px;}
+.dev-item{display:flex;align-items:center;gap:8px;padding:5px 7px;border-radius:4px;font-size:.73rem;border:1px solid transparent;cursor:pointer;transition:all .12s;}
+.dev-item:hover{background:var(--grey-50);}
+.dev-item.active-dev{background:#fff5f5;border-color:rgba(226,0,26,.2);}
+.dev-item .dev-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.dev-item .dev-name{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dev-del{background:none;border:none;cursor:pointer;color:#ccc;font-size:.8rem;padding:0 2px;line-height:1;}
+.dev-del:hover{color:var(--red);}
+.impl-bom{background:#fff;border:1px solid var(--grey-300);border-radius:8px;padding:14px;}
+.bom-row{display:flex;align-items:center;gap:7px;padding:4px 0;border-bottom:1px solid #f0f0f0;font-size:.75rem;}
+.bom-row:last-child{border-bottom:none;}
+.bom-qty{font-weight:700;color:var(--red);min-width:26px;}
+.bom-name{flex:1;}
+.bom-ref{color:var(--grey-500);font-size:.68rem;font-style:italic;}
+.impl-resume{background:#fff;border:1px solid var(--grey-300);border-left:3px solid var(--red);border-radius:4px;padding:12px 14px;font-size:.8rem;line-height:1.7;color:var(--grey-700);}
+.impl-normes{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;background:#fff;border:1px solid var(--grey-300);border-radius:8px;}
+@media(max-width:1100px){.impl-layout{grid-template-columns:1fr;}}
 </style>
 </head>
 <body>
@@ -281,6 +317,7 @@ body{font-family:'Source Sans 3',sans-serif;background:var(--grey-100);color:var
       <button class="t-btn"        id="nav-nouveau"      onclick="goTo('nouveau')">+ Nouveau</button>
       <button class="t-btn"        id="nav-analyse"      onclick="goTo('analyse')">🔍 Analyse</button>
       <button class="t-btn"        id="nav-consultation" onclick="goTo('consultation')">📧 Consultation</button>
+      <button class="t-btn"        id="nav-implantation" onclick="goTo('implantation')">📷 Implantation</button>
       <button class="t-btn"        id="nav-admin"        onclick="goTo('admin')" style="display:none;color:var(--red)">⚙ Admin</button>
     </nav>
     <div class="topbar-user">
@@ -298,6 +335,7 @@ body{font-family:'Source Sans 3',sans-serif;background:var(--grey-100);color:var
       <div class="sb-link"        id="sl-analyse"      onclick="goTo('analyse')">      <span>🔍</span> Analyse lots</div>
       <div class="sb-link"        id="sl-consultation" onclick="goTo('consultation')"> <span>📧</span> Emails Rexel</div>
       <div class="sb-link"        id="sl-admin"        onclick="goTo('admin')" style="display:none"><span>⚙</span> Administration</div>
+      <div class="sb-link"        id="sl-implantation" onclick="goTo('implantation')"><span>📷</span> Implantation sécu.</div>
 
       <div class="exp-legend">
         <div class="exp-legend-title">Expertises Rexel</div>
@@ -457,6 +495,81 @@ body{font-family:'Source Sans 3',sans-serif;background:var(--grey-100);color:var
           </table>
         </div>
       </div>
+
+      <!-- ⑥ IMPLANTATION -->
+      <div class="section" id="sec-implantation">
+        <div class="page-title">
+          <div><h1>Implantation <span>Sécurité</span></h1><p>Positionnement automatique des équipements alarme & vidéosurveillance sur plan</p></div>
+          <div class="btn-row">
+            <button class="btn btn-out btn-sm" onclick="clearAllDevices()">🗑 Tout effacer</button>
+            <button class="btn btn-dark btn-sm" onclick="exportImplPlan()">⬇ Exporter plan</button>
+          </div>
+        </div>
+
+        <div class="impl-layout">
+          <!-- CANVAS -->
+          <div class="impl-canvas-wrap">
+            <div class="impl-toolbar">
+              <button class="btn btn-out btn-sm" onclick="document.getElementById('fileImplPlan').click()">📂 Importer plan / photo</button>
+              <input type="file" id="fileImplPlan" style="display:none" accept=".png,.jpg,.jpeg,.pdf,.bmp,.webp" onchange="loadImplPlan(event)">
+              <button class="btn btn-out btn-sm" onclick="implZoomBy(0.25)">🔍+</button>
+              <button class="btn btn-out btn-sm" onclick="implZoomBy(-0.25)">🔍−</button>
+              <button class="btn btn-out btn-sm" onclick="implFit()">⊡ Ajuster</button>
+              <span style="font-size:.72rem;color:var(--grey-500);margin-left:auto" id="implZoomLabel">—</span>
+              <button class="btn btn-red btn-sm" id="implAutoBtn" onclick="launchImplantation()" disabled>⚡ Implantation IA</button>
+            </div>
+            <div class="impl-canvas-area" id="implCanvasArea">
+              <canvas id="implCanvas"></canvas>
+              <div class="impl-empty" id="implEmpty">
+                <div class="ei2">📐</div>
+                <p>Importez un plan architectural ou une photo<br>pour lancer l'implantation automatique</p>
+                <button class="btn btn-red btn-sm ei-btn" onclick="document.getElementById('fileImplPlan').click()">📂 Importer un plan</button>
+              </div>
+            </div>
+            <!-- Loader IA -->
+            <div id="implLoader" style="display:none;padding:14px 18px;border-top:1px solid var(--grey-300);background:var(--grey-50)">
+              <div class="prog-header"><span>Analyse IA en cours…</span><span id="implProgPct">0%</span></div>
+              <div class="prog-track"><div class="prog-bar" id="implProgBar"></div></div>
+              <div class="step-row running" id="implStep"><span class="step-icon">🔍</span> Détection des zones et proposition d'implantation<div class="spinner"></div></div>
+            </div>
+          </div>
+
+          <!-- PANEL DROIT -->
+          <div class="impl-panel">
+            <!-- Palette -->
+            <div class="device-palette">
+              <div class="dp-title">Palette de périphériques</div>
+              <div class="dp-grid" id="devicePalette"></div>
+              <div class="dp-hint">Clic gauche sur le plan pour placer · Glisser pour déplacer · Clic droit pour supprimer</div>
+            </div>
+
+            <!-- Résumé IA -->
+            <div id="implResumeWrap" style="display:none">
+              <div class="impl-resume" id="implResume"></div>
+            </div>
+
+            <!-- Normes IA -->
+            <div class="impl-normes" id="implNormesWrap" style="display:none"></div>
+
+            <!-- Liste des dispositifs -->
+            <div class="device-palette">
+              <div class="dp-title">
+                <span>Dispositifs placés</span>
+                <span id="devCount" style="font-size:.8rem;font-weight:700;color:var(--red)">0</span>
+              </div>
+              <div class="impl-devices-list" id="implDevicesList">
+                <div style="text-align:center;color:#ccc;font-size:.75rem;padding:14px 0">Aucun dispositif placé</div>
+              </div>
+            </div>
+
+            <!-- Nomenclature -->
+            <div class="impl-bom" id="implBomWrap" style="display:none">
+              <div class="dp-title">Nomenclature</div>
+              <div id="implBomContent"></div>
+            </div>
+          </div>
+        </div>
+      </div>
     </main>
   </div>
 </div>
@@ -581,6 +694,7 @@ function goTo(name) {
   const sb = document.getElementById('sl-'+name);
   if (nb) nb.classList.add('active');
   if (sb) sb.classList.add('active');
+  if (name === 'implantation') { initImplantationOnce(); setTimeout(resizeImplCanvas, 60); }
 }
 
 // ══════════════════════════════════════════════════
@@ -1311,6 +1425,484 @@ function showToast(msg){
 // Init rendu consultation quand on arrive sur l'onglet
 document.getElementById('nav-consultation').addEventListener('click', ()=>setTimeout(renderEmails,100));
 document.getElementById('sl-consultation').addEventListener('click', ()=>setTimeout(renderEmails,100));
+
+// ══════════════════════════════════════════════════
+// IMPLANTATION — ALARME & VIDÉOSURVEILLANCE
+// ══════════════════════════════════════════════════
+
+const DEVICE_TYPES = {
+  cam_dome:   {nom:'Caméra dôme IP',      col:'#1565C0', ic:'C', cov:true,  arc:90,  cat:'video'},
+  cam_bullet: {nom:'Caméra bullet IP',    col:'#283593', ic:'B', cov:true,  arc:60,  cat:'video'},
+  cam_ptz:    {nom:'Caméra PTZ',          col:'#0277BD', ic:'P', cov:true,  arc:270, cat:'video'},
+  pir:        {nom:'Détecteur PIR',       col:'#E65100', ic:'D', cov:true,  arc:110, cat:'alarme'},
+  det_tri:    {nom:'Détecteur triple',    col:'#BF360C', ic:'T', cov:true,  arc:90,  cat:'alarme'},
+  contact:    {nom:'Contact mag.',        col:'#6A1B9A', ic:'M', cov:false, arc:0,   cat:'alarme'},
+  siren_int:  {nom:'Sirène intérieure',   col:'#C62828', ic:'S', cov:false, arc:0,   cat:'alarme'},
+  siren_ext:  {nom:'Sirène extérieure',   col:'#880E4F', ic:'E', cov:false, arc:0,   cat:'alarme'},
+  keypad:     {nom:'Clavier',             col:'#37474F', ic:'K', cov:false, arc:0,   cat:'controle'},
+  panel:      {nom:'Centrale alarme',     col:'#212121', ic:'A', cov:false, arc:0,   cat:'controle'},
+  badge:      {nom:'Lecteur badge',       col:'#00695C', ic:'L', cov:false, arc:0,   cat:'controle'},
+  button:     {nom:'Bouton agression',    col:'#2E7D32', ic:'U', cov:false, arc:0,   cat:'alarme'},
+  barrier:    {nom:'Barrière IR',         col:'#F57F17', ic:'R', cov:true,  arc:20,  cat:'perimetre'}
+};
+
+let implSt = {
+  image:null, imageData:null, imageType:'image/jpeg',
+  devices:[], selectedType:'cam_dome', selectedDev:null,
+  zoom:1, panX:0, panY:0,
+  dragging:null, panning:false, lastMX:0, lastMY:0,
+  nextId:1
+};
+let implCanvas, implCtx, implArea, implInited=false;
+
+function initImplantationOnce() {
+  if (implInited) return;
+  implInited = true;
+  renderDevicePalette();
+  implCanvas = document.getElementById('implCanvas');
+  implCtx = implCanvas.getContext('2d');
+  implArea = document.getElementById('implCanvasArea');
+  implCanvas.addEventListener('mousedown', onImplMD);
+  implCanvas.addEventListener('mousemove', onImplMM);
+  implCanvas.addEventListener('mouseup',   onImplMU);
+  implCanvas.addEventListener('contextmenu', onImplRC);
+  implCanvas.addEventListener('wheel', onImplWheel, {passive:false});
+  implCanvas.addEventListener('touchstart', e=>{e.preventDefault();if(e.touches.length===1){const t=e.touches[0];onImplMD({button:0,clientX:t.clientX,clientY:t.clientY,preventDefault:()=>{}});}},{passive:false});
+  implCanvas.addEventListener('touchmove',  e=>{e.preventDefault();if(e.touches.length===1){const t=e.touches[0];onImplMM({clientX:t.clientX,clientY:t.clientY});}},{passive:false});
+  implCanvas.addEventListener('touchend',   ()=>onImplMU({}));
+  window.addEventListener('resize', resizeImplCanvas);
+}
+
+function resizeImplCanvas() {
+  if (!implCanvas||!implArea) return;
+  const w = implArea.offsetWidth||700, h = implArea.offsetHeight||520;
+  implCanvas.width=w; implCanvas.height=h;
+  drawImpl();
+}
+
+function renderDevicePalette() {
+  const p = document.getElementById('devicePalette');
+  if (!p) return;
+  p.innerHTML = Object.entries(DEVICE_TYPES).map(([id,t])=>{
+    const sel = id===implSt.selectedType;
+    return `<button class="dp-btn${sel?' selected':''}"
+      style="${sel?'background:'+t.col+';color:#fff;':''}"
+      onclick="selectDType('${id}')" title="${t.nom}">
+      <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${t.col};flex-shrink:0"></span>${t.nom}
+    </button>`;
+  }).join('');
+}
+
+function selectDType(type){implSt.selectedType=type;renderDevicePalette();}
+
+// ── Drawing ──
+function drawImpl() {
+  if (!implCtx) return;
+  const W=implCanvas.width, H=implCanvas.height;
+  implCtx.clearRect(0,0,W,H);
+  // grid bg
+  implCtx.fillStyle='#ddd';implCtx.fillRect(0,0,W,H);
+  implCtx.strokeStyle='#ccc';implCtx.lineWidth=1;
+  for(let x=0;x<W;x+=20){implCtx.beginPath();implCtx.moveTo(x,0);implCtx.lineTo(x,H);implCtx.stroke();}
+  for(let y=0;y<H;y+=20){implCtx.beginPath();implCtx.moveTo(0,y);implCtx.lineTo(W,y);implCtx.stroke();}
+  if (!implSt.image) return;
+  implCtx.save();
+  implCtx.translate(implSt.panX, implSt.panY);
+  implCtx.scale(implSt.zoom, implSt.zoom);
+  implCtx.drawImage(implSt.image, 0, 0);
+  const iW=implSt.image.width, iH=implSt.image.height;
+  implSt.devices.forEach(d=>{
+    drawDevice(implCtx, d, d.x*iW, d.y*iH, d.id===implSt.selectedDev);
+  });
+  implCtx.restore();
+  const zlbl=document.getElementById('implZoomLabel');
+  if(zlbl) zlbl.textContent=Math.round(implSt.zoom*100)+'%';
+}
+
+function drawDevice(ctx, dev, px, py, sel) {
+  const t=DEVICE_TYPES[dev.type]; if(!t) return;
+  const R=14;
+  ctx.save(); ctx.translate(px,py);
+  // coverage arc
+  if(t.cov && t.arc>0){
+    const cl=R*5.5;
+    const sa=(dev.angle-t.arc/2)*Math.PI/180, ea=(dev.angle+t.arc/2)*Math.PI/180;
+    ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,cl,sa,ea);ctx.closePath();
+    ctx.fillStyle=t.col+'1e';ctx.strokeStyle=t.col+'55';ctx.lineWidth=1;
+    ctx.fill();ctx.stroke();
+  }
+  // shadow + circle
+  ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=sel?12:5;ctx.shadowOffsetY=2;
+  ctx.beginPath();ctx.arc(0,0,R,0,Math.PI*2);
+  ctx.fillStyle=t.col;ctx.fill();
+  if(sel){ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.stroke();}
+  ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+  // icon
+  ctx.fillStyle='#fff';ctx.font=`bold ${R*.9}px monospace`;
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t.ic,0,1);
+  // label bg
+  const lbl=(dev.label||t.nom).substring(0,18);
+  ctx.font='bold 8.5px sans-serif';ctx.textAlign='center';
+  const tw=ctx.measureText(lbl).width+8;
+  ctx.fillStyle=t.col+'cc';
+  ctx.beginPath();implRR(ctx,-tw/2,R+3,tw,13,3);ctx.fill();
+  ctx.fillStyle='#fff';ctx.textBaseline='top';ctx.fillText(lbl,0,R+4);
+  ctx.restore();
+}
+
+function implRR(ctx,x,y,w,h,r){
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);
+  ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+  ctx.lineTo(x+r,y+h);ctx.arcTo(x,y+h,x,y+h-r,r);
+  ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);ctx.closePath();
+}
+
+// ── Coord helpers ──
+function c2i(cx,cy){
+  const ix=(cx-implSt.panX)/implSt.zoom, iy=(cy-implSt.panY)/implSt.zoom;
+  return {x:ix/(implSt.image?.width||1), y:iy/(implSt.image?.height||1)};
+}
+function devAtCanvas(cx,cy){
+  if(!implSt.image) return null;
+  const hr=16/implSt.zoom, iX=(cx-implSt.panX)/implSt.zoom, iY=(cy-implSt.panY)/implSt.zoom;
+  const iW=implSt.image.width, iH=implSt.image.height;
+  for(let i=implSt.devices.length-1;i>=0;i--){
+    const d=implSt.devices[i];
+    const dx=d.x*iW-iX, dy=d.y*iH-iY;
+    if(Math.sqrt(dx*dx+dy*dy)<hr) return d;
+  }
+  return null;
+}
+
+// ── Mouse events ──
+function onImplMD(e){
+  e.preventDefault&&e.preventDefault();
+  const r=implCanvas.getBoundingClientRect();
+  const cx=e.clientX-r.left, cy=e.clientY-r.top;
+  if(e.button===1){implSt.panning=true;implSt.lastMX=cx;implSt.lastMY=cy;implCanvas.style.cursor='grabbing';return;}
+  if(e.button===0){
+    const dev=devAtCanvas(cx,cy);
+    if(dev){implSt.dragging={dev};implSt.selectedDev=dev.id;implSt.lastMX=cx;implSt.lastMY=cy;implCanvas.style.cursor='grabbing';}
+    else if(implSt.image){
+      const ic=c2i(cx,cy);
+      if(ic.x>=0&&ic.x<=1&&ic.y>=0&&ic.y<=1) addDevice(implSt.selectedType,ic.x,ic.y,0);
+    }
+  }
+  drawImpl();renderDevList();
+}
+function onImplMM(e){
+  const r=implCanvas.getBoundingClientRect();
+  const cx=e.clientX-r.left, cy=e.clientY-r.top;
+  if(implSt.panning){
+    implSt.panX+=cx-implSt.lastMX;implSt.panY+=cy-implSt.lastMY;
+    implSt.lastMX=cx;implSt.lastMY=cy;drawImpl();return;
+  }
+  if(implSt.dragging){
+    const dx=(cx-implSt.lastMX)/implSt.zoom, dy=(cy-implSt.lastMY)/implSt.zoom;
+    const iW=implSt.image.width, iH=implSt.image.height;
+    implSt.dragging.dev.x=Math.max(0.005,Math.min(.995,implSt.dragging.dev.x+dx/iW));
+    implSt.dragging.dev.y=Math.max(0.005,Math.min(.995,implSt.dragging.dev.y+dy/iH));
+    implSt.lastMX=cx;implSt.lastMY=cy;drawImpl();return;
+  }
+  implCanvas.style.cursor=devAtCanvas(cx,cy)?'grab':(implSt.image?'crosshair':'default');
+}
+function onImplMU(){
+  if(implSt.dragging){implSt.dragging=null;renderDevList();}
+  implSt.panning=false;
+  if(implCanvas) implCanvas.style.cursor='crosshair';
+}
+function onImplRC(e){
+  e.preventDefault();
+  const r=implCanvas.getBoundingClientRect();
+  const dev=devAtCanvas(e.clientX-r.left, e.clientY-r.top);
+  if(dev){removeDevice(dev.id);showToast('Périphérique supprimé');}
+}
+function onImplWheel(e){
+  e.preventDefault();
+  const r=implCanvas.getBoundingClientRect();
+  const cx=e.clientX-r.left, cy=e.clientY-r.top;
+  const d=e.deltaY<0?.2:-.2;
+  const nz=Math.max(.05,Math.min(20,implSt.zoom+d));
+  const sf=nz/implSt.zoom;
+  implSt.panX=cx-sf*(cx-implSt.panX);
+  implSt.panY=cy-sf*(cy-implSt.panY);
+  implSt.zoom=nz;drawImpl();
+}
+
+// ── Zoom / fit ──
+function implZoomBy(d){implSt.zoom=Math.max(.05,Math.min(20,implSt.zoom+d));drawImpl();}
+function implFit(){
+  if(!implSt.image||!implCanvas) return;
+  const W=implCanvas.width,H=implCanvas.height,iW=implSt.image.width,iH=implSt.image.height;
+  implSt.zoom=Math.min((W-30)/iW,(H-30)/iH,1);
+  implSt.panX=(W-iW*implSt.zoom)/2;implSt.panY=(H-iH*implSt.zoom)/2;
+  drawImpl();
+}
+
+// ── Plan loading ──
+async function loadImplPlan(e){
+  const file=e.target.files[0]; if(!file) return;
+  document.getElementById('implEmpty').style.display='none';
+  if(file.type==='application/pdf') await loadPlanPDF(file);
+  else await loadPlanImg(file);
+  document.getElementById('implAutoBtn').disabled=false;
+  implFit();
+  showToast('Plan chargé : '+file.name);
+  // reset input so same file can be reloaded
+  e.target.value='';
+}
+function loadPlanImg(file){
+  return new Promise(ok=>{
+    const fr=new FileReader();
+    fr.onload=ev=>{
+      const img=new Image();
+      img.onload=()=>{
+        implSt.image=img;
+        const d=ev.target.result,ci=d.indexOf(',');
+        implSt.imageData=d.substring(ci+1);
+        implSt.imageType=file.type||'image/jpeg';
+        drawImpl();ok();
+      };
+      img.src=ev.target.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+async function loadPlanPDF(file){
+  return new Promise(ok=>{
+    const fr=new FileReader();
+    fr.onload=async ev=>{
+      try{
+        const pdf=await pdfjsLib.getDocument({data:new Uint8Array(ev.target.result)}).promise;
+        const page=await pdf.getPage(1);
+        const vp=page.getViewport({scale:2});
+        const oc=document.createElement('canvas');
+        oc.width=vp.width;oc.height=vp.height;
+        await page.render({canvasContext:oc.getContext('2d'),viewport:vp}).promise;
+        const url=oc.toDataURL('image/jpeg',.92);
+        const img=new Image();
+        img.onload=()=>{
+          implSt.image=img;
+          implSt.imageData=url.substring(url.indexOf(',')+1);
+          implSt.imageType='image/jpeg';
+          drawImpl();ok();
+        };
+        img.src=url;
+      }catch(err){showToast('Erreur PDF: '+err.message);ok();}
+    };
+    fr.readAsArrayBuffer(file);
+  });
+}
+
+// ── Device management ──
+function addDevice(type,x,y,angle,label){
+  const t=DEVICE_TYPES[type];
+  implSt.devices.push({id:implSt.nextId++,type,x,y,angle:angle||0,label:label||t.nom});
+  renderDevList();renderBOM();drawImpl();
+}
+function removeDevice(id){
+  implSt.devices=implSt.devices.filter(d=>d.id!==id);
+  if(implSt.selectedDev===id) implSt.selectedDev=null;
+  renderDevList();renderBOM();drawImpl();
+}
+function clearAllDevices(){
+  if(!confirm('Supprimer tous les dispositifs placés ?')) return;
+  implSt.devices=[];implSt.selectedDev=null;
+  renderDevList();renderBOM();drawImpl();
+  document.getElementById('implResumeWrap').style.display='none';
+  document.getElementById('implNormesWrap').style.display='none';
+  document.getElementById('implBomWrap').style.display='none';
+}
+function renderDevList(){
+  const list=document.getElementById('implDevicesList');
+  const cnt=document.getElementById('devCount');
+  if(!list) return;
+  cnt.textContent=implSt.devices.length;
+  if(!implSt.devices.length){
+    list.innerHTML='<div style="text-align:center;color:#ccc;font-size:.75rem;padding:14px 0">Aucun dispositif placé</div>';
+    return;
+  }
+  list.innerHTML=implSt.devices.map(d=>{
+    const t=DEVICE_TYPES[d.type];
+    return `<div class="dev-item${d.id===implSt.selectedDev?' active-dev':''}" onclick="implSelDev(${d.id})">
+      <span class="dev-dot" style="background:${t.col}"></span>
+      <span class="dev-name">${d.label}</span>
+      <button class="dev-del" onclick="event.stopPropagation();removeDevice(${d.id})" title="Supprimer">✕</button>
+    </div>`;
+  }).join('');
+}
+function implSelDev(id){
+  implSt.selectedDev=implSt.selectedDev===id?null:id;
+  renderDevList();drawImpl();
+}
+function renderBOM(){
+  const wrap=document.getElementById('implBomWrap');
+  const content=document.getElementById('implBomContent');
+  if(!implSt.devices.length){wrap.style.display='none';return;}
+  const counts={};
+  implSt.devices.forEach(d=>{ counts[d.type]=(counts[d.type]||0)+1; });
+  content.innerHTML=Object.entries(counts).map(([type,qty])=>{
+    const t=DEVICE_TYPES[type];
+    return `<div class="bom-row">
+      <span class="bom-qty">${qty}×</span>
+      <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${t.col};margin-right:5px;flex-shrink:0"></span>
+      <span class="bom-name">${t.nom}</span>
+    </div>`;
+  }).join('');
+  wrap.style.display='block';
+}
+function renderBOMfromAI(fournitures){
+  const wrap=document.getElementById('implBomWrap');
+  const content=document.getElementById('implBomContent');
+  content.innerHTML=fournitures.map(f=>{
+    const t=DEVICE_TYPES[f.type]||{col:'#888',nom:f.type||'—'};
+    return `<div class="bom-row">
+      <span class="bom-qty">${f.qty||'?'}×</span>
+      <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${t.col};margin-right:5px;flex-shrink:0"></span>
+      <span class="bom-name">${f.designation||t.nom}</span>
+      <span class="bom-ref">${f.ref||''}</span>
+    </div>`;
+  }).join('');
+  wrap.style.display='block';
+}
+
+// ── AI implantation ──
+async function launchImplantation(){
+  if(!implSt.imageData){showToast('Importez d\'abord un plan');return;}
+  if(!API_KEY){showToast('Clé API manquante');return;}
+  const loader=document.getElementById('implLoader');
+  const step=document.getElementById('implStep');
+  loader.style.display='block';
+  document.getElementById('implAutoBtn').disabled=true;
+  setIP(15);
+  try{
+    step.className='step-row running';
+    step.innerHTML='<span class="step-icon">🔍</span> Analyse du plan en cours…<div class="spinner"></div>';
+    const raw=await callVision(implSt.imageData, implSt.imageType, implPrompt());
+    setIP(85);
+    const data=parseJSON(raw);
+    if(!data||!Array.isArray(data.devices)) throw new Error('Réponse JSON invalide');
+    implSt.devices=[];implSt.nextId=1;
+    data.devices.forEach(d=>{
+      const vt=DEVICE_TYPES[d.type]?d.type:'cam_dome';
+      addDevice(vt,
+        Math.max(.01,Math.min(.99,parseFloat(d.x)||.5)),
+        Math.max(.01,Math.min(.99,parseFloat(d.y)||.5)),
+        parseInt(d.angle)||0,
+        d.label||(DEVICE_TYPES[vt].nom)
+      );
+    });
+    if(data.resume){
+      document.getElementById('implResume').textContent=data.resume;
+      document.getElementById('implResumeWrap').style.display='block';
+    }
+    if(data.normes&&data.normes.length){
+      const nw=document.getElementById('implNormesWrap');
+      nw.innerHTML=data.normes.map(n=>`<span class="norm-chip">${n}</span>`).join('');
+      nw.style.display='flex';
+    }
+    if(data.fournitures&&data.fournitures.length) renderBOMfromAI(data.fournitures);
+    setIP(100);
+    step.className='step-row done';
+    step.innerHTML=`<span class="step-icon">✓</span> ${implSt.devices.length} dispositifs implantés`;
+    showToast('✓ '+implSt.devices.length+' dispositifs implantés par l\'IA');
+  }catch(err){
+    step.className='step-row error';
+    step.innerHTML='<span class="step-icon">✕</span> Erreur : '+err.message;
+    showToast('Erreur : '+err.message);
+  }finally{
+    document.getElementById('implAutoBtn').disabled=false;
+    setTimeout(()=>{loader.style.display='none';},3000);
+  }
+}
+function setIP(p){
+  const b=document.getElementById('implProgBar');
+  const l=document.getElementById('implProgPct');
+  if(b) b.style.width=p+'%';
+  if(l) l.textContent=p+'%';
+}
+function implPrompt(){
+  return `Tu es un expert en sécurité électronique (alarme intrusion et vidéosurveillance). Analyse ce plan et propose une implantation optimale des équipements.
+
+Retourne UNIQUEMENT un objet JSON valide, sans texte avant ni après :
+{
+  "devices":[
+    {"type":"cam_dome","x":0.15,"y":0.25,"angle":135,"label":"Caméra entrée principale"}
+  ],
+  "resume":"Stratégie de sécurisation en 2-3 phrases",
+  "normes":["NF EN 50131","NF A2P"],
+  "fournitures":[
+    {"type":"cam_dome","qty":3,"designation":"Caméra IP dôme 4MP IR 30m","ref":"ex: DS-2CD2143G2"}
+  ]
+}
+
+Types disponibles: cam_dome (caméra dôme), cam_bullet (bullet directionnelle), cam_ptz (PTZ motorisée), pir (détecteur PIR intérieur), det_tri (triple technologie), contact (contact magnétique porte/fenêtre), siren_int (sirène intérieure), siren_ext (sirène façade), keypad (clavier), panel (centrale), badge (lecteur badge), button (bouton agression), barrier (barrière IR périmètre).
+
+x,y = proportion 0→1 (0=gauche/haut, 1=droite/bas). angle = degrés (0=droite,90=bas,180=gauche,270=haut).
+
+Règles: couvrir toutes entrées/sorties, croiser couvertures PIR, sirène extérieure visible, clavier en zone temporisation entrée, centrale en local technique sécurisé. Grade NF EN 50131 grade 2 minimum.`;
+}
+async function callVision(imgData, imgType, prompt){
+  const payload={
+    model:'claude-sonnet-4-20250514',max_tokens:2000,
+    messages:[{role:'user',content:[
+      {type:'image',source:{type:'base64',media_type:imgType,data:imgData}},
+      {type:'text',text:prompt}
+    ]}]
+  };
+  const headers={'Content-Type':'application/json','x-api-key':API_KEY,
+    'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'};
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers,body:JSON.stringify(payload)});
+    if(res.ok){const d=await res.json();return d.content[0].text.trim();}
+    const d=await res.json();
+    if(res.status===401) throw new Error('Clé API invalide (401)');
+    if(res.status===429) throw new Error('Trop de requêtes, patientez 30s');
+    throw new Error('API '+res.status+': '+(d?.error?.message||''));
+  }catch(e){
+    if(!e.message.includes('401')&&!e.message.includes('429')){
+      const PROXY='https://corsproxy.io/?url=https://api.anthropic.com/v1/messages';
+      const h2={'Content-Type':'application/json','x-api-key':API_KEY,'anthropic-version':'2023-06-01'};
+      const r2=await fetch(PROXY,{method:'POST',headers:h2,body:JSON.stringify(payload)});
+      const d2=await r2.json();
+      if(!r2.ok) throw new Error('Proxy '+r2.status+': '+(d2?.error?.message||''));
+      return d2.content[0].text.trim();
+    }
+    throw e;
+  }
+}
+
+// ── Export ──
+function exportImplPlan(){
+  if(!implSt.image){showToast('Aucun plan à exporter');return;}
+  const oc=document.createElement('canvas');
+  const iW=implSt.image.width, iH=implSt.image.height;
+  oc.width=iW; oc.height=iH;
+  const oc2=oc.getContext('2d');
+  oc2.drawImage(implSt.image,0,0);
+  implSt.devices.forEach(d=>{
+    const R=18, t=DEVICE_TYPES[d.type]; if(!t) return;
+    const px=d.x*iW, py=d.y*iH;
+    oc2.save();oc2.translate(px,py);
+    if(t.cov&&t.arc>0){
+      const cl=R*5.5,sa=(d.angle-t.arc/2)*Math.PI/180,ea=(d.angle+t.arc/2)*Math.PI/180;
+      oc2.beginPath();oc2.moveTo(0,0);oc2.arc(0,0,cl,sa,ea);oc2.closePath();
+      oc2.fillStyle=t.col+'2a';oc2.strokeStyle=t.col+'77';oc2.lineWidth=1.5;oc2.fill();oc2.stroke();
+    }
+    oc2.shadowColor='rgba(0,0,0,.5)';oc2.shadowBlur=10;oc2.shadowOffsetY=3;
+    oc2.beginPath();oc2.arc(0,0,R,0,Math.PI*2);oc2.fillStyle=t.col;oc2.fill();
+    oc2.shadowColor='transparent';oc2.shadowBlur=0;oc2.shadowOffsetY=0;
+    oc2.fillStyle='#fff';oc2.font=`bold ${R}px monospace`;oc2.textAlign='center';oc2.textBaseline='middle';oc2.fillText(t.ic,0,1);
+    const lbl=(d.label||t.nom).substring(0,20);
+    oc2.font='bold 11px sans-serif';const tw2=oc2.measureText(lbl).width+10;
+    oc2.fillStyle=t.col+'cc';oc2.beginPath();implRR(oc2,-tw2/2,R+3,tw2,15,3);oc2.fill();
+    oc2.fillStyle='#fff';oc2.textBaseline='top';oc2.fillText(lbl,0,R+4.5);
+    oc2.restore();
+  });
+  const url=oc.toDataURL('image/jpeg',.92);
+  const a=document.createElement('a');a.href=url;a.download='implantation-securite.jpg';a.click();
+  showToast('Plan exporté');
+}
 </script>
 </body>
 </html>
