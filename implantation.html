@@ -3,177 +3,185 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ImplantSecur — Alarme & Vidéosurveillance</title>
+<title>ImplantSecur — AJAX & Deltadore</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script>
-  if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc =
-    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-</script>
+<script>if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
 <style>
-:root {
-  --bg:#0f1117; --bg2:#181c26; --bg3:#1e2332; --bg4:#252a3a;
-  --border:#2e3450; --border2:#3a4060;
-  --accent:#4f8ef7; --accent2:#3570d4; --accent-glow:rgba(79,142,247,.18);
-  --red:#e53e3e; --red2:#c53030;
-  --green:#38a169; --yellow:#d69e2e; --purple:#805ad5;
-  --text:#e2e8f0; --text2:#a0aec0; --text3:#718096;
-  --white:#fff;
-  --shadow:0 4px 24px rgba(0,0,0,.45);
-  --r4:4px; --r6:6px; --r8:8px; --r12:12px;
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#1c2333;--bg4:#21293a;
+  --border:#30363d;--border2:#3d4451;
+  --ajax:#1A6ADB;--ajax-d:#0D47A1;--ajax-l:#42A5F5;
+  --dd:#2E7D32;--dd-d:#1B5E20;--dd-l:#66BB6A;
+  --red:#e53e3e;--yellow:#d69e2e;--purple:#805ad5;
+  --text:#e6edf3;--text2:#8b949e;--text3:#484f58;
+  --white:#fff;--shadow:0 8px 32px rgba(0,0,0,.55);
+  --r4:4px;--r6:6px;--r8:8px;--r12:12px;
 }
 *{margin:0;padding:0;box-sizing:border-box;}
 html,body{height:100%;overflow:hidden;}
 body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);font-size:13px;line-height:1.5;display:flex;flex-direction:column;}
 
-/* ── TOPBAR ── */
-.topbar{height:52px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:16px;flex-shrink:0;z-index:100;}
-.tb-logo{font-size:1.1rem;font-weight:700;color:var(--white);display:flex;align-items:center;gap:8px;}
-.tb-logo .logo-icon{width:28px;height:28px;background:var(--accent);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.9rem;}
-.tb-title{font-size:.72rem;font-weight:500;color:var(--text3);letter-spacing:.12em;text-transform:uppercase;}
+/* ─── TOPBAR ─── */
+.topbar{height:54px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 18px;gap:14px;flex-shrink:0;z-index:100;}
+.tb-logo{display:flex;align-items:center;gap:10px;text-decoration:none;}
+.brand-pill{font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:100px;letter-spacing:.06em;}
+.brand-ajax{background:rgba(26,106,219,.2);color:var(--ajax-l);border:1px solid rgba(26,106,219,.35);}
+.brand-dd{background:rgba(46,125,50,.2);color:var(--dd-l);border:1px solid rgba(46,125,50,.35);}
+.tb-sep-v{width:1px;height:22px;background:var(--border);}
+.tb-title{font-size:.72rem;font-weight:500;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;}
 .tb-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
-.api-field{display:flex;align-items:center;gap:8px;}
-.api-label{font-size:.68rem;color:var(--text3);white-space:nowrap;}
-.api-input{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r4);padding:5px 10px;color:var(--text);font-family:'Inter',sans-serif;font-size:.72rem;width:200px;transition:border-color .2s;}
-.api-input:focus{outline:none;border-color:var(--accent);}
-.api-input::placeholder{color:var(--text3);}
-.api-status{width:8px;height:8px;border-radius:50%;background:var(--text3);transition:background .3s;}
-.api-status.ok{background:var(--green);}
+.api-lbl{font-size:.68rem;color:var(--text3);white-space:nowrap;}
+.api-inp{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r4);padding:5px 10px;color:var(--text);font-family:inherit;font-size:.72rem;width:220px;transition:border-color .2s;}
+.api-inp:focus{outline:none;border-color:var(--ajax);}
+.api-inp::placeholder{color:var(--text3);}
+.api-dot{width:8px;height:8px;border-radius:50%;background:var(--text3);transition:background .3s;flex-shrink:0;}
+.api-dot.ok{background:#238636;}
 
-/* ── LAYOUT ── */
+/* ─── LAYOUT ─── */
 .app-body{flex:1;display:flex;overflow:hidden;}
-.sidebar{width:280px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+.sidebar{width:290px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
 .main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
 
-/* ── SIDEBAR ── */
-.sb-section{padding:12px 16px 6px;font-size:.62rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--text3);}
-.sb-divider{height:1px;background:var(--border);margin:8px 16px;}
+/* ─── SIDEBAR ─── */
+.sb-head{padding:10px 12px;display:flex;gap:6px;flex-shrink:0;border-bottom:1px solid var(--border);}
+.flt-btn{flex:1;padding:5px 0;border-radius:var(--r4);font-family:inherit;font-size:.7rem;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--bg3);color:var(--text2);transition:all .15s;text-align:center;}
+.flt-btn:hover{color:var(--text);}
+.flt-btn.on-ajax{background:rgba(26,106,219,.15);border-color:var(--ajax);color:var(--ajax-l);}
+.flt-btn.on-dd{background:rgba(46,125,50,.15);border-color:var(--dd);color:var(--dd-l);}
+.flt-btn.on-all{background:var(--bg4);border-color:var(--border2);color:var(--text);}
 
-/* Device palette */
-.dp-wrap{padding:0 10px;flex-shrink:0;}
-.dp-cat{font-size:.6rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);padding:8px 6px 4px;}
-.dp-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding-bottom:6px;}
-.dp-btn{display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--bg3);border:1.5px solid var(--border);border-radius:var(--r6);cursor:pointer;font-family:'Inter',sans-serif;font-size:.68rem;font-weight:500;color:var(--text2);transition:all .15s;text-align:left;line-height:1.2;}
+.pal-scroll{overflow-y:auto;flex:1;}
+.brand-header{display:flex;align-items:center;gap:8px;padding:10px 12px 5px;font-size:.65rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;position:sticky;top:0;z-index:2;}
+.bh-ajax{background:var(--bg2);color:var(--ajax);border-bottom:1px solid rgba(26,106,219,.2);}
+.bh-dd{background:var(--bg2);color:var(--dd);border-bottom:1px solid rgba(46,125,50,.2);}
+.bh-radio{font-size:.6rem;padding:1px 6px;border-radius:100px;background:rgba(255,165,0,.12);border:1px solid rgba(255,165,0,.25);color:#d69e2e;font-weight:600;letter-spacing:.08em;}
+.cat-label{padding:4px 12px 3px;font-size:.6rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);}
+.dp-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:0 8px 6px;}
+.dp-btn{display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--bg3);border:1.5px solid var(--border);border-radius:var(--r6);cursor:pointer;font-family:inherit;font-size:.67rem;font-weight:500;color:var(--text2);transition:all .15s;text-align:left;line-height:1.25;}
 .dp-btn:hover{background:var(--bg4);color:var(--text);}
-.dp-btn.sel{color:var(--white)!important;border-color:transparent!important;}
+.dp-btn.sel{color:#fff!important;border-color:transparent!important;}
 .dp-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.dp-radio{width:6px;height:6px;border-radius:50%;background:rgba(255,165,0,.6);flex-shrink:0;margin-left:auto;}
 
-/* Device list */
-.dev-list-wrap{flex:1;overflow-y:auto;padding:0 10px 10px;}
-.dev-list-empty{text-align:center;color:var(--text3);font-size:.75rem;padding:20px 10px;}
-.dev-item{display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:var(--r4);border:1px solid transparent;cursor:pointer;transition:all .12s;margin-bottom:2px;}
+/* ─── DEVICE LIST + BOM ─── */
+.sb-section{padding:6px 12px 4px;font-size:.62rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);border-top:1px solid var(--border);margin-top:4px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;}
+.sb-count{font-size:.75rem;font-weight:700;color:var(--ajax);min-width:20px;text-align:right;}
+.dev-list{padding:4px 8px;flex-shrink:0;max-height:160px;overflow-y:auto;}
+.dev-empty{text-align:center;color:var(--text3);font-size:.72rem;padding:10px 0;}
+.dev-item{display:flex;align-items:center;gap:7px;padding:4px 7px;border-radius:var(--r4);border:1px solid transparent;cursor:pointer;transition:all .12s;margin-bottom:2px;}
 .dev-item:hover{background:var(--bg3);}
-.dev-item.active{background:var(--accent-glow);border-color:var(--accent);}
-.dev-item .d-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
-.dev-item .d-name{flex:1;font-size:.72rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.dev-item .d-del{background:none;border:none;cursor:pointer;color:var(--text3);font-size:.75rem;padding:0 2px;line-height:1;transition:color .12s;}
-.dev-item .d-del:hover{color:var(--red);}
+.dev-item.sel-dev{background:rgba(26,106,219,.12);border-color:rgba(26,106,219,.3);}
+.dev-item .dd-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.dev-item .dd-name{flex:1;font-size:.7rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dev-item .dd-del{background:none;border:none;cursor:pointer;color:var(--text3);font-size:.75rem;padding:0 2px;line-height:1;transition:color .12s;}
+.dev-item .dd-del:hover{color:var(--red);}
 
-/* BOM */
-.bom-wrap{padding:0 10px 10px;flex-shrink:0;}
-.bom-row{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:var(--r4);font-size:.72rem;border-bottom:1px solid var(--border);}
+.bom-scroll{flex-shrink:0;max-height:200px;overflow-y:auto;padding:4px 10px 8px;}
+.bom-row{display:flex;align-items:center;gap:6px;padding:3px 6px;border-radius:var(--r4);font-size:.7rem;border-bottom:1px solid var(--border);}
 .bom-row:last-child{border-bottom:none;}
-.bom-qty{font-weight:700;color:var(--accent);min-width:22px;}
+.bom-qty{font-weight:700;color:var(--ajax);min-width:22px;}
+.bom-qty.dd{color:var(--dd);}
 .bom-name{flex:1;color:var(--text2);}
-.bom-ref{color:var(--text3);font-size:.65rem;font-style:italic;}
+.bom-pu{color:var(--text3);font-size:.65rem;}
+.bom-total{padding:6px 12px 8px;font-size:.72rem;font-weight:700;color:var(--text2);border-top:1px solid var(--border);display:flex;justify-content:space-between;}
+.bom-total span{color:var(--yellow);}
 
-/* ── CANVAS TOOLBAR ── */
-.canvas-toolbar{height:46px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 14px;gap:8px;flex-shrink:0;}
-.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 13px;border-radius:var(--r4);font-family:'Inter',sans-serif;font-weight:600;font-size:.72rem;cursor:pointer;border:none;transition:all .15s;letter-spacing:.04em;text-transform:uppercase;}
-.btn-primary{background:var(--accent);color:#fff;}
-.btn-primary:hover{background:var(--accent2);}
-.btn-primary:disabled{opacity:.35;cursor:not-allowed;}
+/* ─── CANVAS TOOLBAR ─── */
+.ctb{height:48px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 12px;gap:7px;flex-shrink:0;overflow-x:auto;}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:var(--r4);font-family:inherit;font-weight:600;font-size:.7rem;cursor:pointer;border:none;transition:all .15s;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;}
+.btn-ajax{background:var(--ajax);color:#fff;}
+.btn-ajax:hover{background:var(--ajax-d);}
+.btn-ajax:disabled{opacity:.3;cursor:not-allowed;}
 .btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border);}
-.btn-ghost:hover{background:var(--bg4);color:var(--text);}
-.btn-danger{background:transparent;color:var(--red);border:1px solid rgba(229,62,62,.3);}
+.btn-ghost:hover:not(:disabled){background:var(--bg4);color:var(--text);}
+.btn-ghost:disabled{opacity:.3;cursor:not-allowed;}
+.btn-danger{background:transparent;color:var(--red);border:1px solid rgba(229,62,62,.25);}
 .btn-danger:hover{background:rgba(229,62,62,.1);}
-.tb-sep{width:1px;height:22px;background:var(--border);flex-shrink:0;margin:0 2px;}
-.zoom-label{font-size:.72rem;color:var(--text3);min-width:42px;text-align:center;}
+.tb-vsep{width:1px;height:24px;background:var(--border);flex-shrink:0;margin:0 2px;}
+.zoom-lbl{font-size:.7rem;color:var(--text3);min-width:40px;text-align:center;font-weight:600;}
 
-/* ── CANVAS AREA ── */
-.canvas-wrap{flex:1;position:relative;overflow:hidden;background:#111;cursor:crosshair;}
-#mainCanvas{display:block;position:absolute;top:0;left:0;}
-.canvas-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--text3);pointer-events:none;}
-.canvas-empty .ce-icon{font-size:3rem;opacity:.25;}
-.canvas-empty h3{font-size:1rem;font-weight:600;color:var(--text2);}
-.canvas-empty p{font-size:.78rem;text-align:center;max-width:280px;line-height:1.6;}
-.canvas-empty .ce-btn{pointer-events:auto;}
-.drop-overlay{position:absolute;inset:0;background:rgba(79,142,247,.12);border:2px dashed var(--accent);display:none;align-items:center;justify-content:center;z-index:50;font-size:1rem;font-weight:600;color:var(--accent);}
-.drop-overlay.active{display:flex;}
+/* ─── CANVAS AREA ─── */
+.cvs-wrap{flex:1;position:relative;overflow:hidden;background:#0a0f18;cursor:crosshair;}
+#cvs{display:block;position:absolute;top:0;left:0;}
+.cvs-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--text3);pointer-events:none;}
+.cvs-empty .ce-ico{font-size:3.5rem;opacity:.2;}
+.cvs-empty h3{font-size:.95rem;font-weight:600;color:var(--text2);}
+.cvs-empty p{font-size:.77rem;text-align:center;max-width:280px;line-height:1.65;}
+.cvs-empty .ce-btn{pointer-events:auto;}
+.drop-ov{position:absolute;inset:0;background:rgba(26,106,219,.1);border:2px dashed var(--ajax);display:none;align-items:center;justify-content:center;z-index:50;font-size:.9rem;font-weight:600;color:var(--ajax-l);}
+.drop-ov.on{display:flex;}
+/* Hint tooltip */
+.cvs-hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:var(--bg4);border:1px solid var(--border2);border-radius:100px;padding:4px 14px;font-size:.68rem;color:var(--text2);pointer-events:none;opacity:.8;white-space:nowrap;}
 
-/* ── AI PANEL (bottom) ── */
-.ai-panel{background:var(--bg2);border-top:1px solid var(--border);flex-shrink:0;overflow:hidden;transition:max-height .3s ease;max-height:0;}
-.ai-panel.open{max-height:160px;}
-.ai-inner{padding:14px 18px;}
-.ai-progress{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
-.prog-track{flex:1;height:4px;background:var(--border2);border-radius:2px;overflow:hidden;}
-.prog-bar{height:100%;background:var(--accent);border-radius:2px;width:0;transition:width .4s ease;}
-.prog-pct{font-size:.7rem;color:var(--text3);min-width:36px;text-align:right;}
-.ai-step{font-size:.75rem;color:var(--text2);display:flex;align-items:center;gap:8px;}
-.ai-step .spin{width:12px;height:12px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0;}
+/* ─── AI PANEL ─── */
+.ai-panel{background:var(--bg2);border-top:1px solid var(--border);flex-shrink:0;max-height:0;overflow:hidden;transition:max-height .3s ease;}
+.ai-panel.open{max-height:180px;}
+.ai-inner{padding:12px 18px;}
+.ai-prog-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.prog-track{flex:1;height:3px;background:var(--border2);border-radius:2px;overflow:hidden;}
+.prog-bar{height:100%;background:var(--ajax);border-radius:2px;width:0;transition:width .4s ease;}
+.prog-pct{font-size:.68rem;color:var(--text3);min-width:34px;text-align:right;font-weight:600;}
+.ai-step{font-size:.74rem;color:var(--text2);display:flex;align-items:center;gap:8px;}
+.spin{width:11px;height:11px;border:2px solid var(--border2);border-top-color:var(--ajax);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0;}
 @keyframes spin{to{transform:rotate(360deg);}}
-.ai-resume{margin-top:8px;font-size:.75rem;color:var(--text2);line-height:1.6;padding:8px 12px;background:var(--bg3);border-radius:var(--r4);border-left:3px solid var(--accent);}
-.norms-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;}
-.norm-chip{font-size:.65rem;padding:2px 8px;border-radius:100px;background:rgba(79,142,247,.12);border:1px solid rgba(79,142,247,.25);color:var(--accent);}
+.ai-resume{font-size:.73rem;color:var(--text2);line-height:1.65;padding:8px 12px;background:var(--bg3);border-radius:var(--r4);border-left:2px solid var(--ajax);}
+.norms-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;}
+.norm-chip{font-size:.63rem;padding:2px 8px;border-radius:100px;background:rgba(26,106,219,.1);border:1px solid rgba(26,106,219,.2);color:var(--ajax-l);}
 
-/* ── RIGHT PANEL (context) ── */
-.ctx-panel{width:240px;flex-shrink:0;background:var(--bg2);border-left:1px solid var(--border);padding:14px;overflow-y:auto;display:none;}
+/* ─── CONTEXT PANEL ─── */
+.ctx-panel{width:236px;flex-shrink:0;background:var(--bg2);border-left:1px solid var(--border);padding:14px;overflow-y:auto;display:none;}
 .ctx-panel.open{display:block;}
-.ctx-title{font-size:.65rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:10px;}
-.ctx-field{margin-bottom:10px;}
-.ctx-label{font-size:.65rem;color:var(--text3);margin-bottom:4px;}
-.ctx-input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r4);padding:6px 9px;color:var(--text);font-family:'Inter',sans-serif;font-size:.78rem;}
-.ctx-input:focus{outline:none;border-color:var(--accent);}
-.ctx-angle{display:flex;align-items:center;gap:8px;}
-.ctx-angle input[type=range]{flex:1;accent-color:var(--accent);}
-.ctx-angle span{font-size:.75rem;color:var(--accent);min-width:34px;text-align:right;}
-.ctx-actions{display:flex;flex-direction:column;gap:6px;margin-top:12px;}
+.ctx-title{font-size:.63rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:12px;}
+.ctx-fld{margin-bottom:10px;}
+.ctx-lbl{font-size:.65rem;color:var(--text3);margin-bottom:4px;}
+.ctx-inp{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r4);padding:6px 9px;color:var(--text);font-family:inherit;font-size:.75rem;}
+.ctx-inp:focus{outline:none;border-color:var(--ajax);}
+.ctx-angle-row{display:flex;align-items:center;gap:8px;}
+.ctx-angle-row input[type=range]{flex:1;accent-color:var(--ajax);}
+.ctx-angle-val{font-size:.75rem;color:var(--ajax-l);min-width:34px;text-align:right;font-weight:600;}
+.ctx-actions{display:flex;flex-direction:column;gap:6px;margin-top:14px;}
+.ctx-ref{margin-top:10px;padding:8px;background:var(--bg3);border-radius:var(--r4);font-size:.65rem;color:var(--text3);line-height:1.6;}
+.ctx-ref strong{color:var(--text2);}
 
-/* ── TOAST ── */
-.toast{position:fixed;bottom:20px;right:20px;background:var(--bg4);color:var(--text);border:1px solid var(--border2);padding:10px 16px;border-radius:var(--r8);font-size:.8rem;font-weight:500;z-index:999;transform:translateY(60px);opacity:0;transition:all .25s;box-shadow:var(--shadow);border-left:3px solid var(--accent);}
+/* ─── TOAST ─── */
+.toast{position:fixed;bottom:18px;right:18px;background:var(--bg4);color:var(--text);border:1px solid var(--border2);padding:9px 15px;border-radius:var(--r8);font-size:.78rem;font-weight:500;z-index:999;transform:translateY(60px);opacity:0;transition:all .25s;box-shadow:var(--shadow);border-left:3px solid var(--ajax);}
 .toast.show{transform:translateY(0);opacity:1;}
 .toast.err{border-left-color:var(--red);}
+.toast.ok{border-left-color:#238636;}
 
-/* ── SCROLLBARS ── */
-::-webkit-scrollbar{width:5px;}
-::-webkit-scrollbar-track{background:transparent;}
-::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
-
-/* ── MODAL ── */
-.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;display:none;align-items:center;justify-content:center;}
+/* ─── MODAL ─── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:500;display:none;align-items:center;justify-content:center;}
 .modal-bg.open{display:flex;}
-.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r12);padding:28px;width:460px;box-shadow:var(--shadow);}
-.modal h2{font-size:1.1rem;font-weight:700;margin-bottom:6px;}
-.modal p{font-size:.8rem;color:var(--text2);margin-bottom:18px;line-height:1.6;}
-.modal-close{background:var(--bg4);border:1px solid var(--border);border-radius:var(--r4);color:var(--text2);padding:6px 14px;font-family:'Inter',sans-serif;font-size:.75rem;cursor:pointer;transition:all .15s;float:right;}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r12);padding:26px;width:560px;max-height:85vh;overflow-y:auto;box-shadow:var(--shadow);}
+.modal h2{font-size:1rem;font-weight:700;margin-bottom:6px;}
+.modal p{font-size:.77rem;color:var(--text2);margin-bottom:16px;}
+.modal-close{float:right;background:var(--bg4);border:1px solid var(--border);border-radius:var(--r4);color:var(--text2);padding:5px 12px;font-family:inherit;font-size:.72rem;cursor:pointer;}
 .modal-close:hover{color:var(--white);}
+.bom-tbl{width:100%;border-collapse:collapse;font-size:.75rem;}
+.bom-tbl th{padding:6px 10px;text-align:left;color:var(--text3);font-size:.63rem;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--border2);}
+.bom-tbl td{padding:6px 10px;border-bottom:1px solid var(--border);color:var(--text2);}
+.bom-tbl tr:last-child td{border-bottom:none;}
+.bom-tbl .pu{color:var(--text3);}
+.bom-tbl .tot{font-weight:700;color:var(--yellow);}
+.bom-tbl .brand-tag{font-size:.6rem;padding:1px 6px;border-radius:100px;font-weight:600;}
 
-@media(max-width:900px){
-  .sidebar{width:240px;}
-  .ctx-panel{display:none!important;}
-}
-@media(max-width:640px){
-  .sidebar{position:absolute;left:-280px;top:52px;bottom:0;z-index:200;transition:left .25s;box-shadow:var(--shadow);}
-  .sidebar.mobile-open{left:0;}
-  .btn-menu{display:flex!important;}
-}
+/* ─── SCROLLBARS ─── */
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
 </style>
 </head>
 <body>
 
 <!-- TOPBAR -->
 <header class="topbar">
-  <div class="tb-logo">
-    <div class="logo-icon">🔒</div>
-    ImplantSecur
-  </div>
-  <span class="tb-title">Alarme & Vidéosurveillance</span>
+  <span class="brand-pill brand-ajax">AJAX Systems</span>
+  <span class="brand-pill brand-dd">Deltadore TYXAL+</span>
+  <div class="tb-vsep"></div>
+  <span class="tb-title">Implantation Alarme Radio & Vidéosurveillance</span>
   <div class="tb-right">
-    <div class="api-field">
-      <span class="api-label">Clé API Anthropic (optionnel)</span>
-      <input type="password" class="api-input" id="apiKeyInput" placeholder="sk-ant-api03-…" oninput="onApiKeyChange()">
-      <span class="api-status" id="apiStatus" title="Entrez votre clé sk-ant- pour activer l'IA"></span>
-    </div>
+    <span class="api-lbl">Clé API Anthropic (optionnel)</span>
+    <input type="password" class="api-inp" id="apiKey" placeholder="sk-ant-api03-…" oninput="onApiKey()">
+    <span class="api-dot" id="apiDot" title="Entrez sk-ant- pour activer l'IA"></span>
   </div>
 </header>
 
@@ -181,66 +189,70 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);font-
 <div class="app-body">
 
   <!-- SIDEBAR -->
-  <aside class="sidebar" id="sidebar">
-    <div class="sb-section">Périphériques</div>
-    <div class="dp-wrap" id="devicePalette"></div>
-
-    <div class="sb-divider"></div>
-    <div class="sb-section" style="display:flex;justify-content:space-between;align-items:center">
-      <span>Dispositifs placés</span>
-      <span id="devCount" style="font-size:.75rem;font-weight:700;color:var(--accent)">0</span>
+  <aside class="sidebar">
+    <!-- Brand filter -->
+    <div class="sb-head">
+      <button class="flt-btn on-all" id="flt-all" onclick="setFilter('all')">Toutes marques</button>
+      <button class="flt-btn" id="flt-ajax" onclick="setFilter('ajax')">AJAX</button>
+      <button class="flt-btn" id="flt-dd"   onclick="setFilter('dd')">Deltadore</button>
     </div>
-    <div class="dev-list-wrap">
-      <div class="dev-list-empty" id="devListEmpty">Aucun dispositif placé</div>
+
+    <!-- Palette -->
+    <div class="pal-scroll" id="palette"></div>
+
+    <!-- Device list -->
+    <div class="sb-section">Dispositifs placés <span class="sb-count" id="devCount">0</span></div>
+    <div class="dev-list">
+      <div class="dev-empty" id="devEmpty">Aucun dispositif placé</div>
       <div id="devList"></div>
     </div>
 
-    <div class="sb-divider"></div>
-    <div class="sb-section">Nomenclature</div>
-    <div class="bom-wrap" id="bomWrap">
-      <div style="font-size:.72rem;color:var(--text3);padding:4px 6px">Aucun dispositif</div>
-    </div>
+    <!-- BOM -->
+    <div class="sb-section">Nomenclature HT estimée</div>
+    <div class="bom-scroll" id="bomList"><div class="dev-empty">—</div></div>
+    <div class="bom-total" id="bomTotal" style="display:none">Total HT estimé <span id="bomTotalVal">0 €</span></div>
   </aside>
 
   <!-- MAIN -->
   <div class="main">
 
-    <!-- CANVAS TOOLBAR -->
-    <div class="canvas-toolbar">
+    <!-- Toolbar -->
+    <div class="ctb">
       <button class="btn btn-ghost" onclick="document.getElementById('filePlan').click()">📂 Importer plan</button>
-      <input type="file" id="filePlan" style="display:none" accept=".png,.jpg,.jpeg,.pdf,.bmp,.webp,.gif" onchange="onPlanLoad(event)">
-      <div class="tb-sep"></div>
-      <button class="btn btn-ghost" onclick="zoomBy(.25)" title="Zoom +">🔍+</button>
-      <button class="btn btn-ghost" onclick="zoomBy(-.25)" title="Zoom −">🔍−</button>
-      <button class="btn btn-ghost" onclick="fitView()" title="Ajuster à l'écran">⊡</button>
-      <span class="zoom-label" id="zoomLabel">—</span>
-      <div class="tb-sep"></div>
-      <button class="btn btn-ghost" onclick="undoLast()" title="Annuler dernier" id="undoBtn" disabled>↩ Annuler</button>
-      <button class="btn btn-danger" onclick="clearDevices()">🗑 Effacer tout</button>
-      <div class="tb-sep"></div>
-      <button class="btn btn-primary" id="aiBtn" onclick="launchAI()" disabled>⚡ Implantation IA</button>
-      <div class="tb-sep"></div>
-      <button class="btn btn-ghost" onclick="exportJPEG()" id="exportBtn" disabled>⬇ Exporter JPEG</button>
-      <button class="btn btn-ghost" onclick="showBOMExport()" id="bomExportBtn" disabled>📋 Exporter nomenclature</button>
+      <input type="file" id="filePlan" style="display:none" accept=".png,.jpg,.jpeg,.pdf,.bmp,.webp" onchange="onPlanLoad(event)">
+      <div class="tb-vsep"></div>
+      <button class="btn btn-ghost" onclick="zoomBy(.3)">🔍+</button>
+      <button class="btn btn-ghost" onclick="zoomBy(-.3)">🔍−</button>
+      <button class="btn btn-ghost" onclick="fitView()">⊡ Ajuster</button>
+      <span class="zoom-lbl" id="zoomLbl">—</span>
+      <div class="tb-vsep"></div>
+      <button class="btn btn-ghost" id="undoBtn" onclick="undo()" disabled>↩ Annuler</button>
+      <button class="btn btn-danger" onclick="clearAll()">🗑 Effacer tout</button>
+      <div class="tb-vsep"></div>
+      <button class="btn btn-ajax" id="aiBtn" onclick="launchAI()" disabled>⚡ Implantation IA</button>
+      <div class="tb-vsep"></div>
+      <button class="btn btn-ghost" id="expBtn" onclick="exportJPEG()" disabled>⬇ Exporter JPEG</button>
+      <button class="btn btn-ghost" id="bomBtn" onclick="showBOM()" disabled>📋 Devis</button>
     </div>
 
-    <!-- CANVAS AREA -->
-    <div class="canvas-wrap" id="canvasWrap">
-      <canvas id="mainCanvas"></canvas>
-      <div class="canvas-empty" id="canvasEmpty">
-        <div class="ce-icon">📐</div>
+    <!-- Canvas -->
+    <div class="cvs-wrap" id="cvsWrap">
+      <canvas id="cvs"></canvas>
+      <div class="cvs-empty" id="cvsEmpty">
+        <div class="ce-ico">📐</div>
         <h3>Importez un plan architectural</h3>
-        <p>PNG · JPG · PDF · WebP · BMP<br>Glissez votre fichier ici ou cliquez ci-dessous</p>
-        <button class="btn btn-primary ce-btn" onclick="document.getElementById('filePlan').click()">📂 Importer un plan</button>
+        <p>PNG · JPG · PDF · WebP<br>Glissez votre fichier ici ou cliquez ci-dessous</p>
+        <button class="btn btn-ajax ce-btn" onclick="document.getElementById('filePlan').click()">📂 Importer un plan</button>
       </div>
-      <div class="drop-overlay" id="dropOverlay">Déposez votre plan ici</div>
+      <div class="drop-ov" id="dropOv">Déposez votre plan ici</div>
+      <div class="cvs-hint">Clic → placer · Glisser → déplacer · Clic droit → supprimer · Double-clic → propriétés</div>
     </div>
 
-    <!-- AI PANEL -->
+    <!-- AI Panel -->
     <div class="ai-panel" id="aiPanel">
       <div class="ai-inner">
-        <div class="ai-progress">
-          <div class="ai-step" id="aiStep"><div class="spin"></div> <span id="aiStepText">Analyse du plan…</span></div>
+        <div class="ai-prog-row">
+          <div class="ai-step"><div class="spin" id="aiSpin"></div><span id="aiStepTxt">Analyse du plan…</span></div>
           <div class="prog-track"><div class="prog-bar" id="progBar"></div></div>
           <div class="prog-pct" id="progPct">0%</div>
         </div>
@@ -253,42 +265,43 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);font-
 
   </div>
 
-  <!-- CONTEXT PANEL (selected device properties) -->
+  <!-- Context (properties) Panel -->
   <div class="ctx-panel" id="ctxPanel">
-    <div class="ctx-title">Propriétés</div>
-    <div class="ctx-field">
-      <div class="ctx-label">Étiquette</div>
-      <input type="text" class="ctx-input" id="ctxLabel" oninput="updateSelectedDev()">
+    <div class="ctx-title">Propriétés du dispositif</div>
+    <div class="ctx-fld">
+      <div class="ctx-lbl">Étiquette</div>
+      <input type="text" class="ctx-inp" id="ctxLabel" oninput="updateSel()">
     </div>
-    <div class="ctx-field">
-      <div class="ctx-label">Orientation</div>
-      <div class="ctx-angle">
-        <input type="range" min="0" max="359" value="0" id="ctxAngle" oninput="updateSelectedDev()">
-        <span id="ctxAngleVal">0°</span>
+    <div class="ctx-fld">
+      <div class="ctx-lbl">Orientation</div>
+      <div class="ctx-angle-row">
+        <input type="range" min="0" max="359" value="0" id="ctxAngle" oninput="updateSel()">
+        <span class="ctx-angle-val" id="ctxAngleV">0°</span>
       </div>
     </div>
-    <div class="ctx-field">
-      <div class="ctx-label">Type</div>
-      <select class="ctx-input" id="ctxType" onchange="updateSelectedDev()"></select>
+    <div class="ctx-fld">
+      <div class="ctx-lbl">Modèle</div>
+      <select class="ctx-inp" id="ctxType" onchange="updateSel()"></select>
     </div>
+    <div class="ctx-ref" id="ctxRef"></div>
     <div class="ctx-actions">
-      <button class="btn btn-danger" onclick="removeSelected()">🗑 Supprimer</button>
-      <button class="btn btn-ghost" onclick="closeCtxPanel()">✕ Fermer</button>
+      <button class="btn btn-danger" onclick="removeSel()">🗑 Supprimer</button>
+      <button class="btn btn-ghost" onclick="closeCtx()">✕ Fermer</button>
     </div>
   </div>
 
 </div>
 
-<!-- BOM EXPORT MODAL -->
+<!-- BOM MODAL -->
 <div class="modal-bg" id="bomModal">
   <div class="modal">
     <button class="modal-close" onclick="document.getElementById('bomModal').classList.remove('open')">Fermer</button>
-    <h2>Nomenclature de fournitures</h2>
-    <p>Liste des équipements placés sur le plan.</p>
+    <h2>Devis — Nomenclature de fournitures</h2>
+    <p>Équipements AJAX Systems et Deltadore TYXAL+ placés sur le plan. Prix indicatifs HT.</p>
     <div id="bomModalContent"></div>
-    <div style="margin-top:16px">
-      <button class="btn btn-primary" onclick="copyBOM()">📋 Copier</button>
-      <button class="btn btn-ghost" style="margin-left:8px" onclick="downloadBOM()">⬇ Télécharger CSV</button>
+    <div style="margin-top:16px;display:flex;gap:8px">
+      <button class="btn btn-ajax" onclick="copyBOM()">📋 Copier</button>
+      <button class="btn btn-ghost" onclick="downloadCSV()">⬇ CSV</button>
     </div>
   </div>
 </div>
@@ -296,542 +309,542 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);font-
 <div class="toast" id="toast"></div>
 
 <script>
-// ══════════════════════════════════════════════════════
-// DEVICE TYPES
-// ══════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
+// CATALOGUE PRODUITS — AJAX SYSTEMS & DELTADORE TYXAL+
+// ══════════════════════════════════════════════════════════
 const DT = {
-  cam_dome:   {nom:'Caméra dôme IP',      col:'#3b82f6', ic:'C', cov:true,  arc:90,  cat:'Vidéosurveillance', ref:'ex: Hikvision DS-2CD2143G2'},
-  cam_bullet: {nom:'Caméra bullet IP',    col:'#1d4ed8', ic:'B', cov:true,  arc:60,  cat:'Vidéosurveillance', ref:'ex: Dahua IPC-HFW2831S'},
-  cam_ptz:    {nom:'Caméra PTZ',          col:'#0ea5e9', ic:'P', cov:true,  arc:270, cat:'Vidéosurveillance', ref:'ex: Axis Q6135-LE'},
-  cam_fisheye:{nom:'Caméra fisheye 360°', col:'#06b6d4', ic:'F', cov:true,  arc:360, cat:'Vidéosurveillance', ref:'ex: Hikvision DS-2CD2955G0'},
-  pir:        {nom:'Détecteur PIR',       col:'#f97316', ic:'D', cov:true,  arc:110, cat:'Alarme intrusion',  ref:'ex: Optex BXS-R'},
-  det_tri:    {nom:'Détecteur triple',    col:'#dc2626', ic:'T', cov:true,  arc:90,  cat:'Alarme intrusion',  ref:'ex: Bosch DS151i'},
-  contact:    {nom:'Contact magnétique',  col:'#9333ea', ic:'M', cov:false, arc:0,   cat:'Alarme intrusion',  ref:'ex: Honeywell 945T'},
-  siren_int:  {nom:'Sirène intérieure',   col:'#e11d48', ic:'S', cov:false, arc:0,   cat:'Alarme intrusion',  ref:'ex: Risco RW132SU'},
-  siren_ext:  {nom:'Sirène extérieure',   col:'#9f1239', ic:'E', cov:false, arc:0,   cat:'Alarme intrusion',  ref:'ex: Elkron UWP500K'},
-  keypad:     {nom:'Clavier LCD',         col:'#475569', ic:'K', cov:false, arc:0,   cat:'Contrôle accès',    ref:'ex: DSC PK5500'},
-  panel:      {nom:'Centrale alarme',     col:'#1e293b', ic:'A', cov:false, arc:0,   cat:'Contrôle accès',    ref:'ex: Texecom Premier Elite'},
-  badge:      {nom:'Lecteur badge',       col:'#0f766e', ic:'L', cov:false, arc:0,   cat:'Contrôle accès',    ref:'ex: HID Signo 20'},
-  button:     {nom:'Bouton agression',    col:'#15803d', ic:'U', cov:false, arc:0,   cat:'Alarme intrusion',  ref:'ex: Bosch DS151i'},
-  barrier:    {nom:'Barrière IR',         col:'#ca8a04', ic:'R', cov:true,  arc:15,  cat:'Périmètre',         ref:'ex: Optex AX-100TN'},
-  smoke:      {nom:'Détecteur fumée',     col:'#64748b', ic:'Δ', cov:true,  arc:360, cat:'Incendie',          ref:'ex: Kidde KF30'},
-  enrg:       {nom:'NVR / Enregistreur', col:'#334155', ic:'N', cov:false, arc:0,   cat:'Vidéosurveillance', ref:'ex: Hikvision DS-7616NI-I2'}
-};
-const DT_CATS = [...new Set(Object.values(DT).map(t=>t.cat))];
+  // ── AJAX Systems — Contrôle & Communication ──
+  ajax_hub2p:   {nom:'Hub 2 Plus',          brand:'ajax',col:'#0D47A1',ic:'H',cov:false,arc:0,  cat:'ajax-ctrl',  radio:true, ref:'Ajax Hub 2 Plus (8EU)',               pu:349, desc:'Centrale radio 4G bi-SIM + Ethernet, jusqu\'à 150 appareils'},
+  ajax_rex2:    {nom:'ReX 2',               brand:'ajax',col:'#1565C0',ic:'R',cov:false,arc:0,  cat:'ajax-ctrl',  radio:true, ref:'Ajax ReX 2 (8EU)',                     pu:89,  desc:'Répéteur de signal Jeweler radio, étend la portée de 1800m'},
+  ajax_keypad:  {nom:'KeyPad Plus',         brand:'ajax',col:'#1976D2',ic:'K',cov:false,arc:0,  cat:'ajax-ctrl',  radio:true, ref:'Ajax KeyPad Plus (8EU)',               pu:119, desc:'Clavier tactile radio — codes, badge Em-Marine, lecture empreinte'},
+  // ── AJAX Systems — Détecteurs intrusion ──
+  ajax_motion:  {nom:'MotionProtect Plus',  brand:'ajax',col:'#1E88E5',ic:'D',cov:true, arc:90, cat:'ajax-alarm', radio:true, ref:'Ajax MotionProtect Plus (8EU)',        pu:68,  desc:'PIR + micro-ondes dual-tech anti-masque, 12m 90°, intérieur'},
+  ajax_motout:  {nom:'MotionProtect Out.',  brand:'ajax',col:'#2196F3',ic:'O',cov:true, arc:90, cat:'ajax-alarm', radio:true, ref:'Ajax MotionProtect Outdoor (8EU)',     pu:115, desc:'PIR extérieur anti-masque IP55, 15m 90°, -25°C à +60°C'},
+  ajax_mcam:    {nom:'MotionCam',           brand:'ajax',col:'#42A5F5',ic:'V',cov:true, arc:90, cat:'ajax-alarm', radio:true, ref:'Ajax MotionCam (8EU)',                 pu:99,  desc:'PIR + caméra photo vérification alarme, 8m 90°, intérieur'},
+  ajax_mcamout: {nom:'MotionCam Outdoor',   brand:'ajax',col:'#64B5F6',ic:'W',cov:true, arc:90, cat:'ajax-alarm', radio:true, ref:'Ajax MotionCam Outdoor (8EU)',         pu:179, desc:'PIR + caméra photo extérieure, 15m 90°, IP55, -25°C à +60°C'},
+  ajax_door:    {nom:'DoorProtect Plus',    brand:'ajax',col:'#7B1FA2',ic:'C',cov:false,arc:0,  cat:'ajax-alarm', radio:true, ref:'Ajax DoorProtect Plus (8EU)',          pu:55,  desc:'Contact magnétique radio porte/fenêtre + accéléromètre anti-ouverture'},
+  ajax_glass:   {nom:'GlassBreakDetect',   brand:'ajax',col:'#6A1B9A',ic:'G',cov:true, arc:359,cat:'ajax-alarm', radio:true, ref:'Ajax GlassBreakDetect (8EU)',          pu:75,  desc:'Détecteur bris de verre acoustique, rayon 9m omnidirectionnel'},
+  ajax_sinext:  {nom:'StreetSiren Solo',    brand:'ajax',col:'#B71C1C',ic:'E',cov:false,arc:0,  cat:'ajax-alarm', radio:true, ref:'Ajax StreetSiren Solo (8EU)',          pu:139, desc:'Sirène extérieure autoalimentée 118dB, IP65, LED flash'},
+  ajax_sinint:  {nom:'HomeSiren',           brand:'ajax',col:'#C62828',ic:'S',cov:false,arc:0,  cat:'ajax-alarm', radio:true, ref:'Ajax HomeSiren (8EU)',                 pu:74,  desc:'Sirène intérieure radio 105dB, flash LED'},
+  ajax_btn:     {nom:'Button (agression)',  brand:'ajax',col:'#2E7D32',ic:'U',cov:false,arc:0,  cat:'ajax-alarm', radio:true, ref:'Ajax Button (8EU)',                    pu:65,  desc:'Bouton agression/panique radio, pression maintenue ou double-clic'},
+  // ── AJAX Systems — Vidéo IP ──
+  ajax_dome:    {nom:'DomeCam Mini 5MP',    brand:'ajax',col:'#004D99',ic:'D',cov:true, arc:110,cat:'ajax-video', radio:false,ref:'Ajax DomeCam Mini 5MP IR (filaire)',   pu:159, desc:'Caméra IP dôme 5MP varifocale, IR 30m, PoE, H.265'},
+  ajax_bullet:  {nom:'BulletCam 5MP',       brand:'ajax',col:'#003880',ic:'B',cov:true, arc:55, cat:'ajax-video', radio:false,ref:'Ajax BulletCam 5MP IR (filaire)',      pu:159, desc:'Caméra IP bullet 5MP, IR 40m, PoE, IP67, H.265'},
+  ajax_turret:  {nom:'TurretCam 5MP',       brand:'ajax',col:'#002D6E',ic:'T',cov:true, arc:100,cat:'ajax-video', radio:false,ref:'Ajax TurretCam 5MP IR (filaire)',      pu:119, desc:'Caméra IP tourelle 5MP, IR 25m, PoE, H.265'},
+  ajax_outdcam: {nom:'OutdoorCam 8MP',      brand:'ajax',col:'#003866',ic:'X',cov:true, arc:110,cat:'ajax-video', radio:false,ref:'Ajax OutdoorCam 8MP IR (filaire)',     pu:199, desc:'Caméra IP extérieure 8MP, IR 50m, PoE, IP66, H.265'},
+  ajax_nvr:     {nom:'NVR 8ch',             brand:'ajax',col:'#12141A',ic:'N',cov:false,arc:0,  cat:'ajax-video', radio:false,ref:'Ajax NVR 8 canaux 2To',                pu:399, desc:'Enregistreur vidéo IP Ajax 8 canaux, 2To inclus, HDMI'},
 
-// ══════════════════════════════════════════════════════
+  // ── Deltadore TYXAL+ — Contrôle ──
+  dd_central:   {nom:'TYXAL+ Centrale',     brand:'dd',  col:'#1B5E20',ic:'H',cov:false,arc:0,  cat:'dd-ctrl',    radio:true, ref:'Deltadore TYXAL+ Centrale 8 zones',   pu:185, desc:'Centrale alarme radio TYXAL+, extensible 64 zones, communicante'},
+  dd_keypad:    {nom:'TYXAL+ Clavier',      brand:'dd',  col:'#2E7D32',ic:'K',cov:false,arc:0,  cat:'dd-ctrl',    radio:true, ref:'Deltadore TYXAL+ Clavier LCD radio',  pu:125, desc:'Clavier radio LCD rétroéclairé TYXAL+, affichage état zones'},
+  dd_rep:       {nom:'TYXAL+ Répéteur',     brand:'dd',  col:'#388E3C',ic:'R',cov:false,arc:0,  cat:'dd-ctrl',    radio:true, ref:'Deltadore TYXAL+ Répéteur radio',     pu:79,  desc:'Répéteur de signal radio TYXAL+, étend la couverture'},
+  // ── Deltadore TYXAL+ — Détecteurs intrusion ──
+  dd_pir:       {nom:'TYXAL+ IRS FP',       brand:'dd',  col:'#43A047',ic:'D',cov:true, arc:90, cat:'dd-alarm',   radio:true, ref:'Deltadore TYXAL+ IRS FP (PIR anti-masque)',pu:55,desc:'Détecteur PIR radio anti-masque, 12m 90°, compensation thermique'},
+  dd_pircam:    {nom:'TYXAL+ IRS Photo',    brand:'dd',  col:'#66BB6A',ic:'V',cov:true, arc:60, cat:'dd-alarm',   radio:true, ref:'Deltadore TYXAL+ IRS Cam (PIR photo)',pu:98,  desc:'PIR radio + caméra photo vérification alarme, 8m 60°'},
+  dd_contact:   {nom:'TYXAL+ CMD',          brand:'dd',  col:'#8E24AA',ic:'C',cov:false,arc:0,  cat:'dd-alarm',   radio:true, ref:'Deltadore TYXAL+ CMD (contact)',      pu:45,  desc:'Contact magnétique radio porte/fenêtre TYXAL+'},
+  dd_sinext:    {nom:'TYXAL+ Siren Ext.',   brand:'dd',  col:'#C62828',ic:'E',cov:false,arc:0,  cat:'dd-alarm',   radio:true, ref:'Deltadore TYXAL+ Siren Ext. radio',   pu:118, desc:'Sirène extérieure autoalimentée radio 108dB, flash LED'},
+  dd_sinint:    {nom:'TYXAL+ Siren Int.',   brand:'dd',  col:'#E53935',ic:'S',cov:false,arc:0,  cat:'dd-alarm',   radio:true, ref:'Deltadore TYXAL+ Siren Int. radio',   pu:85,  desc:'Sirène intérieure radio TYXAL+ 100dB'},
+  dd_btn:       {nom:'TYXAL+ BPP',          brand:'dd',  col:'#558B2F',ic:'U',cov:false,arc:0,  cat:'dd-alarm',   radio:true, ref:'Deltadore TYXAL+ BPP (bouton agression)',pu:58,desc:'Bouton poussoir radio agression/panique TYXAL+'},
+  // ── Deltadore TYXAL+ — Vidéo ──
+  dd_cam:       {nom:'TYXAL+ CAM Int.',     brand:'dd',  col:'#0D5C3A',ic:'I',cov:true, arc:90, cat:'dd-video',   radio:false,ref:'Deltadore TYXAL+ CAM Intérieure WiFi',pu:149, desc:'Caméra intérieure WiFi 1080p, détection mouvement, audio'},
+  dd_camout:    {nom:'TYXAL+ CAM Ext.',     brand:'dd',  col:'#0A4A2E',ic:'X',cov:true, arc:110,cat:'dd-video',   radio:false,ref:'Deltadore TYXAL+ CAM Extérieure IP66',pu:179, desc:'Caméra extérieure 1080p IP66, IR 20m, WiFi/filaire'}
+};
+
+const BRAND_CATS = {
+  ajax: [
+    {key:'ajax-ctrl',  lbl:'Contrôle & Communication'},
+    {key:'ajax-alarm', lbl:'Détecteurs & Sirènes (radio)'},
+    {key:'ajax-video', lbl:'Vidéosurveillance (IP filaire)'}
+  ],
+  dd: [
+    {key:'dd-ctrl',    lbl:'Contrôle & Communication'},
+    {key:'dd-alarm',   lbl:'Détecteurs & Sirènes (radio)'},
+    {key:'dd-video',   lbl:'Vidéosurveillance'}
+  ]
+};
+
+// ══════════════════════════════════════════════════════════
 // STATE
-// ══════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
 let st = {
-  image:null, imgData:null, imgType:'image/jpeg',
-  devices:[], selType:'cam_dome', selId:null,
+  img:null, imgData:null, imgType:'image/jpeg',
+  devs:[], selType:'ajax_hub2p', selId:null,
   zoom:1, panX:0, panY:0,
   dragging:null, panning:false, lx:0, ly:0,
-  nextId:1, history:[]
+  nextId:1, history:[], filter:'all'
 };
-let canvas, ctx, wrap;
+let cvs, ctx, wrap;
 
-// ══════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
 // INIT
-// ══════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
 window.onload = () => {
-  canvas = document.getElementById('mainCanvas');
-  ctx = canvas.getContext('2d');
-  wrap = document.getElementById('canvasWrap');
-
-  buildPalette();
-  buildCtxTypeSelect();
-  setupEvents();
-  resizeCanvas();
-  window.addEventListener('resize', resizeCanvas);
-
-  // Drag & drop on canvas wrap
-  wrap.addEventListener('dragover', e=>{e.preventDefault();document.getElementById('dropOverlay').classList.add('active');});
-  wrap.addEventListener('dragleave', ()=>document.getElementById('dropOverlay').classList.remove('active'));
-  wrap.addEventListener('drop', e=>{
-    e.preventDefault();
-    document.getElementById('dropOverlay').classList.remove('active');
-    const file = e.dataTransfer.files[0];
-    if(file) loadFile(file);
-  });
+  cvs = document.getElementById('cvs');
+  ctx = cvs.getContext('2d');
+  wrap = document.getElementById('cvsWrap');
+  buildPalette(); buildTypeSelect();
+  setupCanvas(); setupDrop();
+  resize(); window.addEventListener('resize', resize);
 };
+function resize(){cvs.width=wrap.offsetWidth;cvs.height=wrap.offsetHeight;draw();}
 
-function resizeCanvas() {
-  canvas.width = wrap.offsetWidth;
-  canvas.height = wrap.offsetHeight;
-  draw();
-}
-
-// ══════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
 // PALETTE
-// ══════════════════════════════════════════════════════
-function buildPalette() {
-  const pal = document.getElementById('devicePalette');
+// ══════════════════════════════════════════════════════════
+let activeFlt = 'all';
+function setFilter(f){
+  activeFlt=f;
+  ['all','ajax','dd'].forEach(x=>{
+    const b=document.getElementById('flt-'+x);
+    b.className='flt-btn'+(x===f?' on-'+f:'');
+  });
+  // fix "all" button class
+  if(f==='all') document.getElementById('flt-all').className='flt-btn on-all';
+  buildPalette();
+}
+
+function buildPalette(){
+  const pal = document.getElementById('palette');
   pal.innerHTML = '';
-  DT_CATS.forEach(cat => {
-    const entries = Object.entries(DT).filter(([,t])=>t.cat===cat);
-    const catDiv = document.createElement('div');
-    catDiv.innerHTML = `<div class="dp-cat">${cat}</div><div class="dp-grid"></div>`;
-    const grid = catDiv.querySelector('.dp-grid');
-    entries.forEach(([id,t]) => {
-      const btn = document.createElement('button');
-      btn.className = 'dp-btn' + (id===st.selType?' sel':'');
-      btn.style.cssText = id===st.selType ? `background:${t.col}33;border-color:${t.col};color:#fff` : '';
-      btn.innerHTML = `<span class="dp-dot" style="background:${t.col}"></span>${t.nom}`;
-      btn.title = t.nom + '\n' + t.ref;
-      btn.onclick = () => { st.selType=id; buildPalette(); };
-      grid.appendChild(btn);
+  const brands = activeFlt==='all'?['ajax','dd']:[activeFlt];
+  brands.forEach(brand=>{
+    const brandInfo = brand==='ajax'
+      ? {label:'AJAX Systems', hdrCls:'bh-ajax', hasRadio:true}
+      : {label:'Deltadore TYXAL+', hdrCls:'bh-dd', hasRadio:true};
+    const hdr = document.createElement('div');
+    hdr.className='brand-header '+brandInfo.hdrCls;
+    hdr.innerHTML=`${brandInfo.label}<span class="bh-radio">📡 Radio</span>`;
+    pal.appendChild(hdr);
+
+    BRAND_CATS[brand].forEach(({key,lbl})=>{
+      const entries = Object.entries(DT).filter(([,t])=>t.brand===brand&&t.cat===key);
+      if(!entries.length) return;
+      const catDiv = document.createElement('div');
+      catDiv.innerHTML=`<div class="cat-label">${lbl}</div><div class="dp-grid" id="dpg-${key}"></div>`;
+      pal.appendChild(catDiv);
+      const grid = catDiv.querySelector('.dp-grid');
+      entries.forEach(([id,t])=>{
+        const sel = id===st.selType;
+        const btn = document.createElement('button');
+        btn.className='dp-btn'+(sel?' sel':'');
+        btn.style.cssText=sel?`background:${t.col}22;border-color:${t.col};color:#fff`:'';
+        btn.innerHTML=`<span class="dp-dot" style="background:${t.col}"></span>${t.nom}${t.radio?'<span class="dp-radio" title="Radio sans fil"></span>':''}`;
+        btn.title=t.nom+'\n'+t.ref+'\n'+t.desc;
+        btn.onclick=()=>{st.selType=id;buildPalette();};
+        grid.appendChild(btn);
+      });
     });
-    pal.appendChild(catDiv);
   });
 }
 
-function buildCtxTypeSelect() {
-  const sel = document.getElementById('ctxType');
-  sel.innerHTML = Object.entries(DT).map(([id,t])=>
-    `<option value="${id}">${t.nom}</option>`
-  ).join('');
+function buildTypeSelect(){
+  const s=document.getElementById('ctxType');
+  const groups={};
+  Object.entries(DT).forEach(([id,t])=>{
+    if(!groups[t.brand]) groups[t.brand]=[];
+    groups[t.brand].push({id,t});
+  });
+  s.innerHTML=Object.entries(groups).map(([brand,items])=>{
+    const lbl=brand==='ajax'?'AJAX Systems':'Deltadore TYXAL+';
+    return `<optgroup label="${lbl}">${items.map(({id,t})=>`<option value="${id}">${t.nom}</option>`).join('')}</optgroup>`;
+  }).join('');
 }
 
-// ══════════════════════════════════════════════════════
-// EVENTS
-// ══════════════════════════════════════════════════════
-function setupEvents() {
-  canvas.addEventListener('mousedown', onMD);
-  canvas.addEventListener('mousemove', onMM);
-  canvas.addEventListener('mouseup',   onMU);
-  canvas.addEventListener('contextmenu', onRC);
-  canvas.addEventListener('wheel', onWheel, {passive:false});
-  canvas.addEventListener('dblclick', onDblClick);
-
-  // Touch
-  canvas.addEventListener('touchstart', e=>{e.preventDefault();const t=e.touches[0];onMD({button:0,clientX:t.clientX,clientY:t.clientY,preventDefault:()=>{}});},{passive:false});
-  canvas.addEventListener('touchmove',  e=>{e.preventDefault();const t=e.touches[0];onMM({clientX:t.clientX,clientY:t.clientY});},{passive:false});
-  canvas.addEventListener('touchend',   ()=>onMU({}));
-
-  // Keyboard
-  document.addEventListener('keydown', e => {
-    if(e.key==='Delete'||e.key==='Backspace') { if(st.selId!==null&&document.activeElement===document.body) removeSelected(); }
-    if(e.key==='Escape') { st.selId=null; closeCtxPanel(); draw(); renderDevList(); }
-    if((e.ctrlKey||e.metaKey)&&e.key==='z') undoLast();
+// ══════════════════════════════════════════════════════════
+// CANVAS EVENTS
+// ══════════════════════════════════════════════════════════
+function setupCanvas(){
+  cvs.addEventListener('mousedown', onMD);
+  cvs.addEventListener('mousemove', onMM);
+  cvs.addEventListener('mouseup',   onMU);
+  cvs.addEventListener('contextmenu', onRC);
+  cvs.addEventListener('wheel', onWhl, {passive:false});
+  cvs.addEventListener('dblclick', onDbl);
+  cvs.addEventListener('touchstart', e=>{e.preventDefault();if(e.touches.length===1){const t=e.touches[0];onMD({button:0,clientX:t.clientX,clientY:t.clientY,preventDefault:()=>{}});}},{passive:false});
+  cvs.addEventListener('touchmove',  e=>{e.preventDefault();if(e.touches.length===1){const t=e.touches[0];onMM({clientX:t.clientX,clientY:t.clientY});}},{passive:false});
+  cvs.addEventListener('touchend',   ()=>onMU({}));
+  document.addEventListener('keydown', e=>{
+    if((e.key==='Delete'||e.key==='Backspace')&&document.activeElement===document.body&&st.selId!==null){savHist();removeDev(st.selId);}
+    if((e.ctrlKey||e.metaKey)&&e.key==='z') undo();
+    if(e.key==='Escape'){st.selId=null;closeCtx();draw();renderDevList();}
   });
 }
+function setupDrop(){
+  wrap.addEventListener('dragover', e=>{e.preventDefault();document.getElementById('dropOv').classList.add('on');});
+  wrap.addEventListener('dragleave', ()=>document.getElementById('dropOv').classList.remove('on'));
+  wrap.addEventListener('drop', e=>{e.preventDefault();document.getElementById('dropOv').classList.remove('on');const f=e.dataTransfer.files[0];if(f)loadFile(f);});
+}
 
-function onMD(e) {
+function onMD(e){
   e.preventDefault&&e.preventDefault();
-  const r=canvas.getBoundingClientRect();
+  const r=cvs.getBoundingClientRect();
   const cx=e.clientX-r.left, cy=e.clientY-r.top;
-  if(e.button===1||e.altKey) { st.panning=true; st.lx=cx; st.ly=cy; canvas.style.cursor='grabbing'; return; }
-  if(e.button===0) {
-    const dev=hitTest(cx,cy);
-    if(dev) {
-      saveHistory();
-      st.dragging={dev, ox:dev.x, oy:dev.y};
-      st.selId=dev.id; st.lx=cx; st.ly=cy;
-      canvas.style.cursor='grabbing';
-      openCtxPanel(dev);
-    } else if(st.image) {
+  if(e.button===1||e.altKey){st.panning=true;st.lx=cx;st.ly=cy;cvs.style.cursor='grabbing';return;}
+  if(e.button===0){
+    const d=hit(cx,cy);
+    if(d){savHist();st.dragging={d};st.selId=d.id;st.lx=cx;st.ly=cy;cvs.style.cursor='grabbing';openCtx(d);}
+    else if(st.img){
       const ic=c2i(cx,cy);
-      if(ic.x>=0&&ic.x<=1&&ic.y>=0&&ic.y<=1) { saveHistory(); placeDevice(st.selType,ic.x,ic.y); }
+      if(ic.x>=0&&ic.x<=1&&ic.y>=0&&ic.y<=1){savHist();place(st.selType,ic.x,ic.y);}
     }
   }
-  draw(); renderDevList();
+  draw();renderDevList();
 }
-function onMM(e) {
-  const r=canvas.getBoundingClientRect();
+function onMM(e){
+  const r=cvs.getBoundingClientRect();
   const cx=e.clientX-r.left, cy=e.clientY-r.top;
-  if(st.panning) {
-    st.panX+=cx-st.lx; st.panY+=cy-st.ly;
-    st.lx=cx; st.ly=cy; draw(); return;
-  }
-  if(st.dragging) {
+  if(st.panning){st.panX+=cx-st.lx;st.panY+=cy-st.ly;st.lx=cx;st.ly=cy;draw();return;}
+  if(st.dragging){
     const dx=(cx-st.lx)/st.zoom, dy=(cy-st.ly)/st.zoom;
-    const iW=st.image.width, iH=st.image.height;
-    st.dragging.dev.x=Math.max(.002,Math.min(.998,st.dragging.dev.x+dx/iW));
-    st.dragging.dev.y=Math.max(.002,Math.min(.998,st.dragging.dev.y+dy/iH));
-    st.lx=cx; st.ly=cy; draw(); return;
+    const iW=st.img.width, iH=st.img.height;
+    st.dragging.d.x=Math.max(.002,Math.min(.998,st.dragging.d.x+dx/iW));
+    st.dragging.d.y=Math.max(.002,Math.min(.998,st.dragging.d.y+dy/iH));
+    st.lx=cx;st.ly=cy;draw();return;
   }
-  const dev=hitTest(cx,cy);
-  canvas.style.cursor=dev?'grab':(st.image?'crosshair':'default');
+  cvs.style.cursor=hit(cx,cy)?'grab':(st.img?'crosshair':'default');
 }
-function onMU() {
-  if(st.dragging){st.dragging=null;renderDevList();}
-  st.panning=false;
-  if(canvas) canvas.style.cursor=st.image?'crosshair':'default';
-}
-function onRC(e) {
+function onMU(){if(st.dragging){st.dragging=null;renderDevList();}st.panning=false;if(cvs)cvs.style.cursor=st.img?'crosshair':'default';}
+function onRC(e){
   e.preventDefault();
-  const r=canvas.getBoundingClientRect();
-  const dev=hitTest(e.clientX-r.left,e.clientY-r.top);
-  if(dev){saveHistory();removeDevice(dev.id);toast('Périphérique supprimé');}
+  const r=cvs.getBoundingClientRect();
+  const d=hit(e.clientX-r.left,e.clientY-r.top);
+  if(d){savHist();removeDev(d.id);toast('Périphérique supprimé');}
 }
-function onDblClick(e) {
-  const r=canvas.getBoundingClientRect();
-  const dev=hitTest(e.clientX-r.left,e.clientY-r.top);
-  if(dev){st.selId=dev.id;openCtxPanel(dev);draw();}
+function onDbl(e){
+  const r=cvs.getBoundingClientRect();
+  const d=hit(e.clientX-r.left,e.clientY-r.top);
+  if(d){st.selId=d.id;openCtx(d);draw();}
 }
-function onWheel(e) {
+function onWhl(e){
   e.preventDefault();
-  const r=canvas.getBoundingClientRect();
+  const r=cvs.getBoundingClientRect();
   const cx=e.clientX-r.left, cy=e.clientY-r.top;
-  const d=e.deltaY<0?.2:-.2;
-  const nz=Math.max(.05,Math.min(30,st.zoom+d));
+  const dz=e.deltaY<0?.22:-.22;
+  const nz=Math.max(.04,Math.min(30,st.zoom+dz));
   const sf=nz/st.zoom;
-  st.panX=cx-sf*(cx-st.panX); st.panY=cy-sf*(cy-st.panY);
-  st.zoom=nz; draw();
+  st.panX=cx-sf*(cx-st.panX);st.panY=cy-sf*(cy-st.panY);st.zoom=nz;draw();
 }
 
-// ══════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
 // DRAWING
-// ══════════════════════════════════════════════════════
-function draw() {
+// ══════════════════════════════════════════════════════════
+function draw(){
   if(!ctx) return;
-  const W=canvas.width, H=canvas.height;
+  const W=cvs.width, H=cvs.height;
   ctx.clearRect(0,0,W,H);
-
-  // Checker background
-  ctx.fillStyle='#1a1a2e'; ctx.fillRect(0,0,W,H);
-  ctx.fillStyle='#1e1e32';
-  const gs=24;
-  for(let x=0;x<W;x+=gs) for(let y=(x/gs%2)*gs;y<H;y+=gs*2) ctx.fillRect(x,y,gs,gs);
-
-  if(!st.image) return;
-
+  // dark checker bg
+  ctx.fillStyle='#0a0f18';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#0d1320';
+  for(let x=0;x<W;x+=28)for(let y=(x/28%2)*28;y<H;y+=56)ctx.fillRect(x,y,28,28);
+  if(!st.img) return;
   ctx.save();
-  ctx.translate(st.panX,st.panY);
-  ctx.scale(st.zoom,st.zoom);
-  ctx.drawImage(st.image,0,0);
-
-  const iW=st.image.width, iH=st.image.height;
-  // Draw coverage zones first (below devices)
-  st.devices.forEach(d=>{
-    const t=DT[d.type]; if(!t||!t.cov||!t.arc) return;
-    drawCoverage(ctx,d,d.x*iW,d.y*iH,t,d.id===st.selId);
+  ctx.translate(st.panX,st.panY);ctx.scale(st.zoom,st.zoom);
+  ctx.drawImage(st.img,0,0);
+  const iW=st.img.width, iH=st.img.height;
+  // coverage zones first
+  st.devs.forEach(d=>{
+    const t=DT[d.type];if(!t||!t.cov||!t.arc)return;
+    drawCov(d,d.x*iW,d.y*iH,t,d.id===st.selId);
   });
-  // Draw devices
-  st.devices.forEach(d=>{
-    drawDevice(ctx,d,d.x*iW,d.y*iH,d.id===st.selId);
-  });
+  // devices
+  st.devs.forEach(d=>drawDev(d,d.x*(st.img.width),d.y*(st.img.height),d.id===st.selId));
   ctx.restore();
-
-  const zl=document.getElementById('zoomLabel');
-  if(zl) zl.textContent=Math.round(st.zoom*100)+'%';
+  document.getElementById('zoomLbl').textContent=Math.round(st.zoom*100)+'%';
 }
 
-function drawCoverage(ctx,dev,px,py,t,sel) {
-  const R=15;
-  if(t.arc>=359) {
-    // 360° (fisheye, smoke)
-    ctx.beginPath(); ctx.arc(px,py,R*4.5,0,Math.PI*2);
-    ctx.fillStyle=t.col+(sel?'28':'18');
-    ctx.strokeStyle=t.col+(sel?'66':'33');
-    ctx.lineWidth=1; ctx.fill(); ctx.stroke();
+function drawCov(dev,px,py,t,sel){
+  if(t.arc>=359){
+    ctx.beginPath();ctx.arc(px,py,65,0,Math.PI*2);
+    ctx.fillStyle=t.col+(sel?'28':'16');ctx.strokeStyle=t.col+(sel?'66':'30');ctx.lineWidth=1;ctx.fill();ctx.stroke();
     return;
   }
-  const cl=R*5.5;
+  const cl=70;
   const sa=(dev.angle-t.arc/2)*Math.PI/180, ea=(dev.angle+t.arc/2)*Math.PI/180;
-  ctx.beginPath(); ctx.moveTo(px,py); ctx.arc(px,py,cl,sa,ea); ctx.closePath();
-  ctx.fillStyle=t.col+(sel?'2e':'18');
-  ctx.strokeStyle=t.col+(sel?'77':'33');
-  ctx.lineWidth=1; ctx.fill(); ctx.stroke();
+  ctx.beginPath();ctx.moveTo(px,py);ctx.arc(px,py,cl,sa,ea);ctx.closePath();
+  ctx.fillStyle=t.col+(sel?'2e':'18');ctx.strokeStyle=t.col+(sel?'77':'36');ctx.lineWidth=1;ctx.fill();ctx.stroke();
 }
 
-function drawDevice(ctx,dev,px,py,sel) {
-  const t=DT[dev.type]; if(!t) return;
+function drawDev(dev,px,py,sel){
+  const t=DT[dev.type];if(!t)return;
   const R=13;
-  ctx.save(); ctx.translate(px,py);
-
-  // Selection ring
-  if(sel) {
-    ctx.beginPath(); ctx.arc(0,0,R+4,0,Math.PI*2);
-    ctx.strokeStyle=t.col; ctx.lineWidth=2;
-    ctx.setLineDash([3,3]); ctx.stroke(); ctx.setLineDash([]);
+  ctx.save();ctx.translate(px,py);
+  // selection ring
+  if(sel){
+    ctx.beginPath();ctx.arc(0,0,R+5,0,Math.PI*2);
+    ctx.strokeStyle=t.col;ctx.lineWidth=2;
+    ctx.setLineDash([3,3]);ctx.stroke();ctx.setLineDash([]);
   }
-
-  // Shadow
-  ctx.shadowColor='rgba(0,0,0,.6)'; ctx.shadowBlur=sel?14:7; ctx.shadowOffsetY=2;
-
-  // Circle
-  ctx.beginPath(); ctx.arc(0,0,R,0,Math.PI*2);
-  ctx.fillStyle=t.col; ctx.fill();
-
-  if(sel){ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2;ctx.stroke();}
-
-  ctx.shadowColor='transparent'; ctx.shadowBlur=0; ctx.shadowOffsetY=0;
-
-  // Orientation tick (for directional devices)
-  if(t.cov && t.arc<360) {
+  // radio indicator ring
+  if(t.radio){
+    ctx.beginPath();ctx.arc(0,0,R+2,0,Math.PI*2);
+    ctx.strokeStyle='rgba(255,165,0,.4)';ctx.lineWidth=1.5;ctx.stroke();
+  }
+  // shadow
+  ctx.shadowColor='rgba(0,0,0,.65)';ctx.shadowBlur=sel?16:8;ctx.shadowOffsetY=2;
+  ctx.beginPath();ctx.arc(0,0,R,0,Math.PI*2);ctx.fillStyle=t.col;ctx.fill();
+  if(sel){ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=2;ctx.stroke();}
+  ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+  // orientation tick for directional
+  if(t.cov&&t.arc<359){
     const ang=dev.angle*Math.PI/180;
-    ctx.beginPath();
-    ctx.moveTo(0,0);
-    ctx.lineTo(Math.cos(ang)*(R-1), Math.sin(ang)*(R-1));
-    ctx.strokeStyle='rgba(255,255,255,.7)'; ctx.lineWidth=2;
-    ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(ang)*(R-1),Math.sin(ang)*(R-1));
+    ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=2;ctx.stroke();
   }
-
-  // Icon
-  ctx.fillStyle='#fff'; ctx.font=`bold ${R*.9}px monospace`;
-  ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.fillText(t.ic,0,1);
-
-  // Label
-  const lbl=(dev.label||t.nom).substring(0,20);
-  ctx.font='bold 8px Inter,sans-serif'; ctx.textAlign='center';
+  // icon letter
+  ctx.fillStyle='#fff';ctx.font=`bold ${R*.85}px monospace`;
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t.ic,0,1);
+  // label pill
+  const lbl=(dev.label||t.nom).substring(0,22);
+  ctx.font='bold 8px Inter,sans-serif';ctx.textAlign='center';
   const tw=ctx.measureText(lbl).width+8;
   ctx.fillStyle=t.col+'dd';
-  rr(ctx,-tw/2,R+2,tw,13,3); ctx.fill();
-  ctx.fillStyle='#fff'; ctx.textBaseline='top'; ctx.fillText(lbl,0,R+3);
-
+  rr(ctx,-tw/2,R+2,tw,13,3);ctx.fill();
+  ctx.fillStyle='#fff';ctx.textBaseline='top';ctx.fillText(lbl,0,R+3);
   ctx.restore();
 }
 
-function rr(ctx,x,y,w,h,r) {
-  ctx.beginPath();
-  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);
+function rr(ctx,x,y,w,h,r){
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);
   ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
   ctx.lineTo(x+r,y+h);ctx.arcTo(x,y+h,x,y+h-r,r);
   ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);ctx.closePath();
 }
 
-// ══════════════════════════════════════════════════════
-// COORDINATE HELPERS
-// ══════════════════════════════════════════════════════
-function c2i(cx,cy) {
-  const ix=(cx-st.panX)/st.zoom, iy=(cy-st.panY)/st.zoom;
-  return {x:ix/(st.image?.width||1), y:iy/(st.image?.height||1)};
+// ══════════════════════════════════════════════════════════
+// COORD HELPERS
+// ══════════════════════════════════════════════════════════
+function c2i(cx,cy){
+  return{x:(cx-st.panX)/st.zoom/(st.img?.width||1),y:(cy-st.panY)/st.zoom/(st.img?.height||1)};
 }
-function hitTest(cx,cy) {
-  if(!st.image) return null;
+function hit(cx,cy){
+  if(!st.img) return null;
   const iX=(cx-st.panX)/st.zoom, iY=(cy-st.panY)/st.zoom;
-  const iW=st.image.width, iH=st.image.height;
-  const hr=15/st.zoom;
-  for(let i=st.devices.length-1;i>=0;i--) {
-    const d=st.devices[i];
+  const iW=st.img.width,iH=st.img.height, hr=15/st.zoom;
+  for(let i=st.devs.length-1;i>=0;i--){
+    const d=st.devs[i];
     const dx=d.x*iW-iX, dy=d.y*iH-iY;
     if(Math.sqrt(dx*dx+dy*dy)<hr) return d;
   }
   return null;
 }
 
-// ══════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
 // ZOOM / FIT
-// ══════════════════════════════════════════════════════
-function zoomBy(d){st.zoom=Math.max(.05,Math.min(30,st.zoom+d));draw();}
+// ══════════════════════════════════════════════════════════
+function zoomBy(d){st.zoom=Math.max(.04,Math.min(30,st.zoom+d));draw();}
 function fitView(){
-  if(!st.image||!canvas) return;
-  const W=canvas.width,H=canvas.height,iW=st.image.width,iH=st.image.height;
+  if(!st.img||!cvs) return;
+  const W=cvs.width,H=cvs.height,iW=st.img.width,iH=st.img.height;
   st.zoom=Math.min((W-40)/iW,(H-40)/iH,2);
-  st.panX=(W-iW*st.zoom)/2; st.panY=(H-iH*st.zoom)/2;
-  draw();
+  st.panX=(W-iW*st.zoom)/2;st.panY=(H-iH*st.zoom)/2;draw();
 }
 
-// ══════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
 // FILE LOADING
-// ══════════════════════════════════════════════════════
-async function onPlanLoad(e) {
-  const file=e.target.files[0]; if(!file) return;
-  await loadFile(file);
-  e.target.value='';
-}
-async function loadFile(file) {
-  toast('Chargement de '+file.name+'…');
+// ══════════════════════════════════════════════════════════
+async function onPlanLoad(e){const f=e.target.files[0];if(!f)return;await loadFile(f);e.target.value='';}
+async function loadFile(file){
+  toast('Chargement…');
   if(file.type==='application/pdf') await loadPDF(file);
-  else await loadImage(file);
-  document.getElementById('canvasEmpty').style.display='none';
-  document.getElementById('exportBtn').disabled=false;
+  else await loadImg(file);
+  document.getElementById('cvsEmpty').style.display='none';
+  document.getElementById('expBtn').disabled=false;
   fitView();
-  toast('✓ Plan chargé : '+file.name);
+  toast('✓ Plan chargé : '+file.name,'ok');
+  updateAIBtn();
 }
-function loadImage(file) {
+function loadImg(file){
   return new Promise(ok=>{
     const fr=new FileReader();
     fr.onload=ev=>{
       const img=new Image();
       img.onload=()=>{
-        st.image=img;
-        const d=ev.target.result, ci=d.indexOf(',');
-        st.imgData=d.substring(ci+1); st.imgType=file.type||'image/jpeg';
-        draw(); ok();
-      };
-      img.src=ev.target.result;
-    };
-    fr.readAsDataURL(file);
+        st.img=img;const d=ev.target.result,ci=d.indexOf(',');
+        st.imgData=d.substring(ci+1);st.imgType=file.type||'image/jpeg';draw();ok();
+      };img.src=ev.target.result;
+    };fr.readAsDataURL(file);
   });
 }
-async function loadPDF(file) {
+async function loadPDF(file){
   return new Promise(ok=>{
     const fr=new FileReader();
     fr.onload=async ev=>{
-      try {
+      try{
         const pdf=await pdfjsLib.getDocument({data:new Uint8Array(ev.target.result)}).promise;
         const page=await pdf.getPage(1);
         const vp=page.getViewport({scale:2.5});
-        const oc=document.createElement('canvas');
-        oc.width=vp.width; oc.height=vp.height;
+        const oc=document.createElement('canvas');oc.width=vp.width;oc.height=vp.height;
         await page.render({canvasContext:oc.getContext('2d'),viewport:vp}).promise;
         const url=oc.toDataURL('image/jpeg',.95);
         const img=new Image();
-        img.onload=()=>{
-          st.image=img; st.imgData=url.substring(url.indexOf(',')+1); st.imgType='image/jpeg';
-          draw(); ok();
-        };
+        img.onload=()=>{st.img=img;st.imgData=url.substring(url.indexOf(',')+1);st.imgType='image/jpeg';draw();ok();};
         img.src=url;
-      } catch(err){toast('Erreur PDF : '+err.message,'err');ok();}
-    };
-    fr.readAsArrayBuffer(file);
+      }catch(err){toast('Erreur PDF : '+err.message,'err');ok();}
+    };fr.readAsArrayBuffer(file);
   });
 }
 
-// ══════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
 // DEVICE MANAGEMENT
-// ══════════════════════════════════════════════════════
-function placeDevice(type,x,y,angle,label) {
+// ══════════════════════════════════════════════════════════
+function place(type,x,y,angle,label){
   const t=DT[type];
   const dev={id:st.nextId++,type,x,y,angle:angle||0,label:label||t.nom};
-  st.devices.push(dev);
-  renderDevList(); renderBOM(); draw();
-  document.getElementById('bomExportBtn').disabled=false;
+  st.devs.push(dev);
+  document.getElementById('bomBtn').disabled=false;
   document.getElementById('undoBtn').disabled=false;
+  renderDevList();renderBOM();draw();
   return dev;
 }
-function removeDevice(id) {
-  st.devices=st.devices.filter(d=>d.id!==id);
-  if(st.selId===id){st.selId=null;closeCtxPanel();}
-  renderDevList(); renderBOM(); draw();
+function removeDev(id){
+  st.devs=st.devs.filter(d=>d.id!==id);
+  if(st.selId===id){st.selId=null;closeCtx();}
+  renderDevList();renderBOM();draw();
 }
-function removeSelected(){if(st.selId!==null){saveHistory();removeDevice(st.selId);}}
-function clearDevices(){
-  if(!st.devices.length) return;
-  if(!confirm('Supprimer tous les dispositifs placés ?')) return;
-  saveHistory();
-  st.devices=[]; st.selId=null;
-  closeCtxPanel(); renderDevList(); renderBOM(); draw();
+function removeSel(){if(st.selId!==null){savHist();removeDev(st.selId);}}
+function clearAll(){
+  if(!st.devs.length)return;
+  if(!confirm('Supprimer tous les dispositifs placés ?'))return;
+  savHist();st.devs=[];st.selId=null;closeCtx();renderDevList();renderBOM();draw();
   document.getElementById('aiResultWrap').style.display='none';
   document.getElementById('normsRow').innerHTML='';
   document.getElementById('aiPanel').classList.remove('open');
 }
-function renderDevList() {
+
+function renderDevList(){
   const list=document.getElementById('devList');
-  const empty=document.getElementById('devListEmpty');
-  const cnt=document.getElementById('devCount');
-  cnt.textContent=st.devices.length;
-  if(!st.devices.length){empty.style.display='block';list.innerHTML='';return;}
+  const empty=document.getElementById('devEmpty');
+  document.getElementById('devCount').textContent=st.devs.length;
+  if(!st.devs.length){empty.style.display='block';list.innerHTML='';return;}
   empty.style.display='none';
-  list.innerHTML=st.devices.map(d=>{
+  list.innerHTML=st.devs.map(d=>{
     const t=DT[d.type];
-    return `<div class="dev-item${d.id===st.selId?' active':''}" onclick="selectDev(${d.id})">
-      <span class="d-dot" style="background:${t.col}"></span>
-      <span class="d-name" title="${d.label}">${d.label}</span>
-      <button class="d-del" onclick="event.stopPropagation();saveHistory();removeDevice(${d.id})" title="Supprimer">✕</button>
+    return `<div class="dev-item${d.id===st.selId?' sel-dev':''}" onclick="selDev(${d.id})">
+      <span class="dd-dot" style="background:${t.col}"></span>
+      <span class="dd-name" title="${d.label}">${d.label}</span>
+      <button class="dd-del" onclick="event.stopPropagation();savHist();removeDev(${d.id})" title="Supprimer">✕</button>
     </div>`;
   }).join('');
-}
-function renderBOM() {
-  const wrap=document.getElementById('bomWrap');
-  if(!st.devices.length){wrap.innerHTML='<div style="font-size:.72rem;color:var(--text3);padding:4px 6px">Aucun dispositif</div>';return;}
-  const counts={};
-  st.devices.forEach(d=>{ counts[d.type]=(counts[d.type]||0)+1; });
-  wrap.innerHTML=Object.entries(counts).map(([type,qty])=>{
-    const t=DT[type];
-    return `<div class="bom-row">
-      <span class="bom-qty">${qty}×</span>
-      <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${t.col};flex-shrink:0"></span>
-      <span class="bom-name">${t.nom}</span>
-    </div>`;
-  }).join('');
-}
-function selectDev(id){
-  st.selId=id;
-  const dev=st.devices.find(d=>d.id===id);
-  if(dev) openCtxPanel(dev);
-  draw(); renderDevList();
 }
 
-// ══════════════════════════════════════════════════════
+function renderBOM(){
+  const bl=document.getElementById('bomList');
+  const bt=document.getElementById('bomTotal');
+  const bv=document.getElementById('bomTotalVal');
+  if(!st.devs.length){bl.innerHTML='<div class="dev-empty">—</div>';bt.style.display='none';return;}
+  const counts={};
+  st.devs.forEach(d=>{counts[d.type]=(counts[d.type]||0)+1;});
+  let total=0;
+  bl.innerHTML=Object.entries(counts).map(([type,qty])=>{
+    const t=DT[type]; const pu=t.pu||0;
+    const line=qty*pu; total+=line;
+    return `<div class="bom-row">
+      <span class="bom-qty${t.brand==='dd'?' dd':''}">${qty}×</span>
+      <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:${t.col};flex-shrink:0"></span>
+      <span class="bom-name">${t.nom}</span>
+      <span class="bom-pu">${pu?pu+'€':'—'}</span>
+    </div>`;
+  }).join('');
+  bt.style.display='flex';bv.textContent=total.toLocaleString('fr-FR')+'€';
+}
+
+function selDev(id){
+  st.selId=id;
+  const d=st.devs.find(x=>x.id===id);
+  if(d)openCtx(d);draw();renderDevList();
+}
+
+// ══════════════════════════════════════════════════════════
 // CONTEXT PANEL
-// ══════════════════════════════════════════════════════
-function openCtxPanel(dev) {
-  const p=document.getElementById('ctxPanel');
-  p.classList.add('open');
+// ══════════════════════════════════════════════════════════
+function openCtx(dev){
+  const p=document.getElementById('ctxPanel');p.classList.add('open');
   document.getElementById('ctxLabel').value=dev.label;
   document.getElementById('ctxAngle').value=dev.angle;
-  document.getElementById('ctxAngleVal').textContent=dev.angle+'°';
+  document.getElementById('ctxAngleV').textContent=dev.angle+'°';
   document.getElementById('ctxType').value=dev.type;
+  const t=DT[dev.type];
+  document.getElementById('ctxRef').innerHTML=`<strong>${t.ref}</strong><br>${t.desc}<br><span style="color:var(--yellow);font-weight:600">${t.pu?t.pu+' € HT / u':''}</span>`;
 }
-function closeCtxPanel(){document.getElementById('ctxPanel').classList.remove('open');}
-function updateSelectedDev(){
-  if(st.selId===null) return;
-  const dev=st.devices.find(d=>d.id===st.selId); if(!dev) return;
+function closeCtx(){document.getElementById('ctxPanel').classList.remove('open');}
+function updateSel(){
+  if(st.selId===null)return;
+  const dev=st.devs.find(d=>d.id===st.selId);if(!dev)return;
   dev.label=document.getElementById('ctxLabel').value;
   dev.angle=parseInt(document.getElementById('ctxAngle').value)||0;
-  document.getElementById('ctxAngleVal').textContent=dev.angle+'°';
-  const newType=document.getElementById('ctxType').value;
-  if(newType!==dev.type){dev.type=newType;buildPalette();}
-  draw(); renderDevList();
+  document.getElementById('ctxAngleV').textContent=dev.angle+'°';
+  const nt=document.getElementById('ctxType').value;
+  if(nt!==dev.type){dev.type=nt;buildPalette();const t=DT[nt];document.getElementById('ctxRef').innerHTML=`<strong>${t.ref}</strong><br>${t.desc}<br><span style="color:var(--yellow);font-weight:600">${t.pu?t.pu+' € HT / u':''}</span>`;}
+  draw();renderDevList();renderBOM();
 }
 
-// ══════════════════════════════════════════════════════
-// HISTORY (undo)
-// ══════════════════════════════════════════════════════
-function saveHistory(){
-  st.history.push(JSON.stringify(st.devices));
-  if(st.history.length>30) st.history.shift();
+// ══════════════════════════════════════════════════════════
+// HISTORY
+// ══════════════════════════════════════════════════════════
+function savHist(){
+  st.history.push(JSON.stringify(st.devs));
+  if(st.history.length>30)st.history.shift();
   document.getElementById('undoBtn').disabled=false;
 }
-function undoLast(){
-  if(!st.history.length) return;
+function undo(){
+  if(!st.history.length)return;
   const prev=JSON.parse(st.history.pop());
-  // Restore device list, but keep nextId high to avoid collisions
-  const maxId=prev.reduce((m,d)=>Math.max(m,d.id),0);
-  if(maxId>=st.nextId) st.nextId=maxId+1;
-  st.devices=prev;
-  st.selId=null; closeCtxPanel();
-  renderDevList(); renderBOM(); draw();
-  if(!st.history.length) document.getElementById('undoBtn').disabled=true;
+  const mx=prev.reduce((m,d)=>Math.max(m,d.id),0);
+  if(mx>=st.nextId)st.nextId=mx+1;
+  st.devs=prev;st.selId=null;closeCtx();
+  renderDevList();renderBOM();draw();
+  if(!st.history.length)document.getElementById('undoBtn').disabled=true;
   toast('Action annulée');
 }
 
-// ══════════════════════════════════════════════════════
-// AI IMPLANTATION
-// ══════════════════════════════════════════════════════
-function onApiKeyChange(){
-  const k=document.getElementById('apiKeyInput').value.trim();
+// ══════════════════════════════════════════════════════════
+// API KEY
+// ══════════════════════════════════════════════════════════
+function onApiKey(){
+  const k=document.getElementById('apiKey').value.trim();
   const ok=k.startsWith('sk-ant')||k.startsWith('sk-');
-  document.getElementById('apiStatus').className='api-status'+(ok?' ok':'');
-  document.getElementById('aiBtn').disabled=!ok||!st.image;
+  document.getElementById('apiDot').className='api-dot'+(ok?' ok':'');
+  updateAIBtn();
+}
+function updateAIBtn(){
+  const k=document.getElementById('apiKey').value.trim();
+  const ok=(k.startsWith('sk-ant')||k.startsWith('sk-'))&&!!st.img;
+  document.getElementById('aiBtn').disabled=!ok;
 }
 
+// ══════════════════════════════════════════════════════════
+// AI IMPLANTATION — AJAX & DELTADORE
+// ══════════════════════════════════════════════════════════
 async function launchAI(){
-  const apiKey=document.getElementById('apiKeyInput').value.trim();
+  const apiKey=document.getElementById('apiKey').value.trim();
   if(!apiKey){toast('Saisissez votre clé API Anthropic','err');return;}
   if(!st.imgData){toast('Importez d\'abord un plan','err');return;}
 
   const panel=document.getElementById('aiPanel');
-  const stepEl=document.getElementById('aiStepText');
+  const stepTxt=document.getElementById('aiStepTxt');
   const bar=document.getElementById('progBar');
   const pct=document.getElementById('progPct');
+  const spin=document.getElementById('aiSpin');
   panel.classList.add('open');
   document.getElementById('aiBtn').disabled=true;
   document.getElementById('aiResultWrap').style.display='none';
+  spin.style.display='inline-block';
+  bar.style.background='var(--ajax)';
 
-  function setP(v,msg){
-    bar.style.width=v+'%'; pct.textContent=v+'%';
-    if(msg) stepEl.textContent=msg;
-  }
+  const setP=(v,msg)=>{bar.style.width=v+'%';pct.textContent=v+'%';if(msg)stepTxt.textContent=msg;};
 
-  setP(10,'Envoi du plan à l\'IA…');
-  try {
-    setP(30,'Analyse de l\'architecture…');
-    const raw=await callVision(apiKey,st.imgData,st.imgType,buildAIPrompt());
-    setP(80,'Positionnement des dispositifs…');
+  setP(10,'Envoi du plan à Claude Vision…');
+  try{
+    setP(30,'Analyse AJAX Systems & Deltadore en cours…');
+    const raw=await callVision(apiKey,st.imgData,st.imgType,buildPrompt());
+    setP(82,'Positionnement des dispositifs radio…');
     const data=parseJSON(raw);
-    if(!data||!Array.isArray(data.devices)) throw new Error('Réponse IA invalide — réessayez');
+    if(!data||!Array.isArray(data.devices))throw new Error('Réponse IA invalide — réessayez');
 
-    saveHistory();
-    st.devices=[]; st.nextId=1;
+    savHist();st.devs=[];st.nextId=1;
     data.devices.forEach(d=>{
-      const vt=DT[d.type]?d.type:'cam_dome';
-      placeDevice(vt,
+      const vt=DT[d.type]?d.type:'ajax_hub2p';
+      place(vt,
         Math.max(.005,Math.min(.995,parseFloat(d.x)||.5)),
         Math.max(.005,Math.min(.995,parseFloat(d.y)||.5)),
         parseInt(d.angle)||0,
@@ -846,209 +859,234 @@ async function launchAI(){
     if(data.normes&&data.normes.length){
       document.getElementById('normsRow').innerHTML=data.normes.map(n=>`<span class="norm-chip">${n}</span>`).join('');
     }
-    if(data.fournitures&&data.fournitures.length) renderBOMfromAI(data.fournitures);
+    if(data.fournitures&&data.fournitures.length)renderBOMfromAI(data.fournitures);
 
-    setP(100,'✓ '+st.devices.length+' dispositifs implantés');
-    document.getElementById('aiStep').querySelector('.spin').style.display='none';
-    toast('✓ '+st.devices.length+' dispositifs implantés par l\'IA');
-
-  } catch(err){
+    setP(100,`✓ ${st.devs.length} dispositifs AJAX / Deltadore implantés`);
+    spin.style.display='none';
+    toast(`✓ ${st.devs.length} dispositifs implantés par l'IA`,'ok');
+  }catch(err){
     setP(100,'✕ '+err.message);
-    bar.style.background='var(--red)';
+    bar.style.background='var(--red)';spin.style.display='none';
     toast('Erreur IA : '+err.message,'err');
-    setTimeout(()=>{bar.style.background='';},3000);
-  } finally {
+    setTimeout(()=>{bar.style.background='var(--ajax)';},4000);
+  }finally{
     document.getElementById('aiBtn').disabled=false;
   }
 }
 
-function buildAIPrompt() {
-  return `Tu es un expert certifié en sécurité électronique (alarme intrusion, vidéosurveillance). Analyse ce plan architectural et propose une implantation optimale professionnelle.
+function buildPrompt(){
+  const catalog=Object.entries(DT).map(([id,t])=>`${id}: ${t.nom} (${t.brand==='ajax'?'AJAX':'Deltadore'}) — ${t.desc}`).join('\n');
+  return `Tu es un expert certifié en sécurité électronique spécialisé dans les systèmes AJAX Systems et Deltadore TYXAL+. Analyse ce plan architectural et propose une implantation optimale et professionnelle.
+
+IMPORTANT : Utilise UNIQUEMENT les produits AJAX Systems et Deltadore TYXAL+ du catalogue ci-dessous.
 
 Retourne UNIQUEMENT un objet JSON valide, sans texte avant ni après :
 {
   "devices":[
-    {"type":"cam_dome","x":0.15,"y":0.25,"angle":135,"label":"Caméra entrée principale"}
+    {"type":"ajax_hub2p","x":0.08,"y":0.12,"angle":0,"label":"Hub 2 Plus local tech."},
+    {"type":"ajax_keypad","x":0.15,"y":0.82,"angle":0,"label":"KeyPad entrée principale"},
+    {"type":"ajax_motion","x":0.50,"y":0.30,"angle":180,"label":"MotionProtect+ salon"},
+    {"type":"dd_central","x":0.90,"y":0.10,"angle":0,"label":"Centrale TYXAL+ local"}
   ],
-  "resume":"Stratégie de sécurisation complète en 2-3 phrases",
-  "normes":["NF EN 50131-1","NF A2P Grade 2","EN 62676"],
+  "resume":"Stratégie de sécurisation complète avec systèmes radio AJAX et Deltadore TYXAL+ en 2-3 phrases",
+  "normes":["NF EN 50131-1 Grade 2","NF EN 50131-3","NF A2P","EN 62676-1-1"],
   "fournitures":[
-    {"type":"cam_dome","qty":3,"designation":"Caméra IP dôme 4MP IR 30m PoE","ref":"ex: DS-2CD2143G2-I","pu_ht":180}
+    {"type":"ajax_hub2p","qty":1,"ref":"Ajax Hub 2 Plus (8EU)","pu":349},
+    {"type":"ajax_motion","qty":4,"ref":"Ajax MotionProtect Plus (8EU)","pu":68}
   ]
 }
 
-Types de périphériques disponibles :
-cam_dome (caméra IP dôme — couverture 90°), cam_bullet (bullet directionnelle — 60°), cam_ptz (PTZ motorisée — 270°), cam_fisheye (fisheye 360°), pir (détecteur PIR intérieur — 110°), det_tri (triple technologie — 90°), contact (contact magnétique porte/fenêtre), siren_int (sirène intérieure), siren_ext (sirène façade extérieure), keypad (clavier LCD), panel (centrale d'alarme), badge (lecteur badge/vigik), button (bouton agression), barrier (barrière IR périmètre — 15°), smoke (détecteur fumée — 360°), enrg (NVR enregistreur vidéo).
+CATALOGUE PRODUITS DISPONIBLES :
+${catalog}
 
-Coordonnées : x et y en proportion 0→1 (0=gauche/haut, 1=droite/bas). Angle en degrés (0=droite, 90=bas, 180=gauche, 270=haut).
+RÈGLES DE PLACEMENT PROFESSIONNELLES (radio AJAX / Deltadore) :
+— CENTRALE/HUB : local technique sécurisé (zone 0), non accessible extérieur, 1 seul Hub AJAX OU 1 seule Centrale TYXAL+ par bâtiment (pas les deux)
+— RÉPÉTEUR ReX2/TYXAL+ : placer si distance >50m intérieur ou >3 murs béton entre hub et détecteur
+— CLAVIER KeyPad/TYXAL+ Clavier : entrée principale zone temporisation (1,2m-1,4m hauteur), 1 minimum par accès
+— PIR MotionProtect+/IRS FP : coins des pièces à 2-2,5m hauteur, croiser les couvertures (0 angle mort)
+— PIR photo MotionCam/IRS Photo : zones sensibles nécessitant vérification photo (salon, bureau, coffre)
+— CONTACT DoorProtect/CMD : TOUTES portes et fenêtres accessibles RDC et R+1, garage, terrasse
+— BRIS DE VERRE GlassBreak : baies vitrées larges, vérandas (rayon 9m)
+— SIRÈNE EXT StreetSiren/TYXAL+ Ext : façade visible voie publique, hauteur 3-4m, 1 minimum
+— SIRÈNE INT HomeSiren/TYXAL+ Int : hall ou couloir central, audible toutes pièces
+— BOUTON Button/BPP : bureau accueil, chambre parentale, point de caisse
+— CAMÉRAS AJAX (IP filaire PoE) : entrées, sorties, couloirs, parking, zones valeur
+— CAMÉRAS TYXAL+ (WiFi) : intérieur bureaux, boutiques (si WiFi disponible)
+— NVR AJAX : local technique, à côté du Hub 2 Plus (uniquement si caméras AJAX choisies)
 
-Règles professionnelles obligatoires :
-— Caméras : couvrir TOUTES les entrées/sorties, couloirs principaux, zones de caisse/valeur
-— PIR : croiser les couvertures pour 0 angle mort, éviter les sources de chaleur
-— Contacts magnétiques : TOUTES les portes et fenêtres accessibles de l'extérieur (RDC et 1er étage)
-— Sirène extérieure : visible voie publique, hauteur 3-4m, 1 minimum
-— Sirène intérieure : à l'intérieur, audible dans toutes les zones
-— Clavier : zone temporisation entrée (couloir principal), hauteur 1,2-1,4m
-— Centrale : local technique sécurisé, zone 0 non accessible depuis l'extérieur
-— NVR : local technique, à côté de la centrale
-— Grade NF EN 50131 grade 2 minimum pour habitation, grade 3 pour commerce/ERP`;
+Coordonnées x,y : proportion 0→1 (0=gauche/haut, 1=droite/bas). Angle en degrés (0=droite, 90=bas, 180=gauche, 270=haut).
+Propose UN système radio complet : soit majoritairement AJAX, soit Deltadore TYXAL+, avec l'autre marque en complément vidéo si pertinent.`;
 }
 
 async function callVision(apiKey,imgData,imgType,prompt){
   const payload={
-    model:'claude-sonnet-4-20250514', max_tokens:3000,
+    model:'claude-sonnet-4-20250514',max_tokens:3500,
     messages:[{role:'user',content:[
       {type:'image',source:{type:'base64',media_type:imgType,data:imgData}},
       {type:'text',text:prompt}
     ]}]
   };
-  const hdrs={
-    'Content-Type':'application/json','x-api-key':apiKey,
-    'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'
-  };
-  try {
-    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:hdrs,body:JSON.stringify(payload)});
+  const h={'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'};
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:h,body:JSON.stringify(payload)});
     if(res.ok){const d=await res.json();return d.content[0].text.trim();}
     const d=await res.json();
-    if(res.status===401) throw new Error('Clé API invalide (401)');
-    if(res.status===429) throw new Error('Trop de requêtes — patientez 30s');
+    if(res.status===401)throw new Error('Clé API invalide (401)');
+    if(res.status===429)throw new Error('Limite API atteinte — patientez 30s');
     throw new Error('API '+res.status+' : '+(d?.error?.message||''));
-  } catch(e){
-    if(!e.message.includes('401')&&!e.message.includes('429')) {
+  }catch(e){
+    if(!e.message.includes('401')&&!e.message.includes('429')){
       const PROXY='https://corsproxy.io/?url=https://api.anthropic.com/v1/messages';
       const h2={'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01'};
       const r2=await fetch(PROXY,{method:'POST',headers:h2,body:JSON.stringify(payload)});
       const d2=await r2.json();
-      if(!r2.ok) throw new Error('Proxy '+r2.status+': '+(d2?.error?.message||''));
+      if(!r2.ok)throw new Error('Proxy '+r2.status+': '+(d2?.error?.message||''));
       return d2.content[0].text.trim();
     }
     throw e;
   }
 }
-
 function parseJSON(raw){
   let s=raw.replace(/```json|```/g,'').trim();
   const a=s.indexOf('{')!==-1?s.indexOf('{'):s.indexOf('[');
   const b=s.lastIndexOf('}')!==-1?s.lastIndexOf('}'):s.lastIndexOf(']');
-  if(a===-1||b===-1) return null;
+  if(a===-1||b===-1)return null;
   try{return JSON.parse(s.substring(a,b+1));}catch{return null;}
 }
-
 function renderBOMfromAI(fournitures){
-  const wrap=document.getElementById('bomWrap');
-  wrap.innerHTML=fournitures.map(f=>{
-    const t=DT[f.type]||{col:'#888',nom:f.type||'—'};
-    const pu=f.pu_ht?` — ${f.pu_ht}€ HT/u`:'';
+  const bl=document.getElementById('bomList');
+  const bt=document.getElementById('bomTotal');
+  const bv=document.getElementById('bomTotalVal');
+  let total=0;
+  bl.innerHTML=fournitures.map(f=>{
+    const t=DT[f.type]||{col:'#888',nom:f.type,brand:'ajax',pu:0};
+    const pu=f.pu||t.pu||0; const line=(f.qty||1)*pu; total+=line;
     return `<div class="bom-row">
-      <span class="bom-qty">${f.qty||'?'}×</span>
-      <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${t.col};flex-shrink:0"></span>
-      <span class="bom-name">${f.designation||t.nom}</span>
-      <span class="bom-ref">${f.ref||''}${pu}</span>
+      <span class="bom-qty${t.brand==='dd'?' dd':''}">${f.qty||'?'}×</span>
+      <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:${t.col};flex-shrink:0"></span>
+      <span class="bom-name">${t.nom}</span>
+      <span class="bom-pu">${pu?pu+'€':'—'}</span>
     </div>`;
   }).join('');
+  bt.style.display='flex';bv.textContent=total.toLocaleString('fr-FR')+'€';
 }
 
-// ══════════════════════════════════════════════════════
-// EXPORT
-// ══════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
+// EXPORT JPEG
+// ══════════════════════════════════════════════════════════
 function exportJPEG(){
-  if(!st.image){toast('Aucun plan chargé','err');return;}
+  if(!st.img){toast('Aucun plan chargé','err');return;}
   const oc=document.createElement('canvas');
-  const iW=st.image.width, iH=st.image.height;
-  oc.width=iW; oc.height=iH;
+  const iW=st.img.width,iH=st.img.height;
+  oc.width=iW;oc.height=iH;
   const oc2=oc.getContext('2d');
-  oc2.drawImage(st.image,0,0);
-
-  // Draw coverage zones
-  st.devices.forEach(d=>{
-    const t=DT[d.type]; if(!t||!t.cov||!t.arc) return;
-    const px=d.x*iW, py=d.y*iH;
-    const R=17;
+  oc2.drawImage(st.img,0,0);
+  // coverage zones
+  st.devs.forEach(d=>{
+    const t=DT[d.type];if(!t||!t.cov||!t.arc)return;
+    const px=d.x*iW,py=d.y*iH;
     if(t.arc>=359){
-      oc2.beginPath();oc2.arc(px,py,R*4.5,0,Math.PI*2);
-      oc2.fillStyle=t.col+'28';oc2.strokeStyle=t.col+'55';oc2.lineWidth=1.5;oc2.fill();oc2.stroke();
-    } else {
-      const cl=R*5.5,sa=(d.angle-t.arc/2)*Math.PI/180,ea=(d.angle+t.arc/2)*Math.PI/180;
+      oc2.beginPath();oc2.arc(px,py,70,0,Math.PI*2);
+      oc2.fillStyle=t.col+'22';oc2.strokeStyle=t.col+'55';oc2.lineWidth=1.5;oc2.fill();oc2.stroke();
+    }else{
+      const cl=70,sa=(d.angle-t.arc/2)*Math.PI/180,ea=(d.angle+t.arc/2)*Math.PI/180;
       oc2.beginPath();oc2.moveTo(px,py);oc2.arc(px,py,cl,sa,ea);oc2.closePath();
       oc2.fillStyle=t.col+'28';oc2.strokeStyle=t.col+'66';oc2.lineWidth=1.5;oc2.fill();oc2.stroke();
     }
   });
-
-  // Draw devices
-  st.devices.forEach(d=>{
-    const t=DT[d.type]; if(!t) return;
-    const px=d.x*iW, py=d.y*iH, R=17;
-    oc2.save(); oc2.translate(px,py);
-    if(t.cov&&t.arc<360){
-      const ang=d.angle*Math.PI/180;
-      oc2.beginPath();oc2.moveTo(0,0);oc2.lineTo(Math.cos(ang)*(R-1),Math.sin(ang)*(R-1));
-      oc2.strokeStyle='rgba(255,255,255,.7)';oc2.lineWidth=2;oc2.stroke();
-    }
-    oc2.shadowColor='rgba(0,0,0,.55)';oc2.shadowBlur=12;oc2.shadowOffsetY=3;
+  // devices
+  st.devs.forEach(d=>{
+    const t=DT[d.type];if(!t)return;
+    const px=d.x*iW,py=d.y*iH,R=16;
+    oc2.save();oc2.translate(px,py);
+    if(t.radio){oc2.beginPath();oc2.arc(0,0,R+3,0,Math.PI*2);oc2.strokeStyle='rgba(255,165,0,.5)';oc2.lineWidth=1.5;oc2.stroke();}
+    oc2.shadowColor='rgba(0,0,0,.6)';oc2.shadowBlur=12;oc2.shadowOffsetY=3;
     oc2.beginPath();oc2.arc(0,0,R,0,Math.PI*2);oc2.fillStyle=t.col;oc2.fill();
     oc2.shadowColor='transparent';oc2.shadowBlur=0;oc2.shadowOffsetY=0;
-    oc2.fillStyle='#fff';oc2.font=`bold ${R}px monospace`;
-    oc2.textAlign='center';oc2.textBaseline='middle';oc2.fillText(t.ic,0,1);
-    const lbl=(d.label||t.nom).substring(0,22);
+    if(t.cov&&t.arc<359){const ang=d.angle*Math.PI/180;oc2.beginPath();oc2.moveTo(0,0);oc2.lineTo(Math.cos(ang)*(R-1),Math.sin(ang)*(R-1));oc2.strokeStyle='rgba(255,255,255,.8)';oc2.lineWidth=2;oc2.stroke();}
+    oc2.fillStyle='#fff';oc2.font=`bold ${R}px monospace`;oc2.textAlign='center';oc2.textBaseline='middle';oc2.fillText(t.ic,0,1);
+    const lbl=(d.label||t.nom).substring(0,24);
     oc2.font='bold 10px Inter,sans-serif';oc2.textAlign='center';
     const tw=oc2.measureText(lbl).width+10;
-    oc2.fillStyle=t.col+'dd'; rr(oc2,-tw/2,R+3,tw,14,3); oc2.fill();
+    oc2.fillStyle=t.col+'ee';rr(oc2,-tw/2,R+3,tw,14,3);oc2.fill();
     oc2.fillStyle='#fff';oc2.textBaseline='top';oc2.fillText(lbl,0,R+4);
     oc2.restore();
   });
-
   const url=oc.toDataURL('image/jpeg',.93);
-  const a=document.createElement('a'); a.href=url; a.download='implantation-securite.jpg'; a.click();
-  toast('Plan exporté en JPEG');
+  const a=document.createElement('a');a.href=url;a.download='implantation-ajax-deltadore.jpg';a.click();
+  toast('Plan JPEG exporté','ok');
 }
 
-function showBOMExport(){
-  if(!st.devices.length){toast('Aucun dispositif à exporter','err');return;}
+// ══════════════════════════════════════════════════════════
+// BOM MODAL / DEVIS
+// ══════════════════════════════════════════════════════════
+function showBOM(){
+  if(!st.devs.length){toast('Aucun dispositif','err');return;}
   const counts={};
-  st.devices.forEach(d=>{ counts[d.type]=(counts[d.type]||0)+1; });
-  let html='<table style="width:100%;border-collapse:collapse;font-size:.8rem">';
-  html+='<tr style="border-bottom:1px solid var(--border)"><th style="text-align:left;padding:6px 8px;color:var(--text3)">Qté</th><th style="text-align:left;padding:6px 8px;color:var(--text3)">Désignation</th><th style="text-align:left;padding:6px 8px;color:var(--text3)">Référence suggérée</th></tr>';
-  Object.entries(counts).forEach(([type,qty])=>{
-    const t=DT[type];
-    html+=`<tr style="border-bottom:1px solid var(--border)">
-      <td style="padding:6px 8px;font-weight:700;color:var(--accent)">${qty}</td>
-      <td style="padding:6px 8px;color:var(--text2)">${t.nom}</td>
-      <td style="padding:6px 8px;color:var(--text3);font-size:.72rem">${t.ref}</td>
+  st.devs.forEach(d=>{counts[d.type]=(counts[d.type]||0)+1;});
+  let total=0;
+  let rows=Object.entries(counts).map(([type,qty])=>{
+    const t=DT[type];const pu=t.pu||0;const line=qty*pu;total+=line;
+    const brandLbl=t.brand==='ajax'
+      ?`<span class="brand-tag" style="background:rgba(26,106,219,.15);color:#64B5F6;border:1px solid rgba(26,106,219,.25)">AJAX</span>`
+      :`<span class="brand-tag" style="background:rgba(46,125,50,.15);color:#81C784;border:1px solid rgba(46,125,50,.25)">TYXAL+</span>`;
+    const radioBadge=t.radio?'<span style="font-size:.6rem;color:#d69e2e;margin-left:4px">📡</span>':'';
+    return `<tr>
+      <td>${qty}</td>
+      <td>${brandLbl}</td>
+      <td>${t.nom}${radioBadge}</td>
+      <td>${t.ref}</td>
+      <td class="pu">${pu?pu+'€ HT':'—'}</td>
+      <td class="tot">${line?line.toLocaleString('fr-FR')+'€':'—'}</td>
     </tr>`;
-  });
-  html+='</table>';
-  document.getElementById('bomModalContent').innerHTML=html;
+  }).join('');
+  rows+=`<tr style="border-top:2px solid var(--border2)">
+    <td colspan="5" style="font-weight:700;color:var(--text2);padding-top:8px">Total HT estimé</td>
+    <td class="tot" style="font-size:.95rem;padding-top:8px">${total.toLocaleString('fr-FR')} €</td>
+  </tr>`;
+  document.getElementById('bomModalContent').innerHTML=`
+    <table class="bom-tbl">
+      <thead><tr><th>Qté</th><th>Marque</th><th>Désignation</th><th>Référence</th><th>PU HT</th><th>Total HT</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
   document.getElementById('bomModal').classList.add('open');
 }
-
 function copyBOM(){
   const counts={};
-  st.devices.forEach(d=>{ counts[d.type]=(counts[d.type]||0)+1; });
-  const txt=Object.entries(counts).map(([type,qty])=>`${qty}x ${DT[type].nom} — ${DT[type].ref}`).join('\n');
-  navigator.clipboard?.writeText(txt).then(()=>toast('Nomenclature copiée'));
+  st.devs.forEach(d=>{counts[d.type]=(counts[d.type]||0)+1;});
+  let total=0;
+  const lines=Object.entries(counts).map(([type,qty])=>{
+    const t=DT[type];const line=qty*(t.pu||0);total+=line;
+    return `${qty}\t${t.brand==='ajax'?'AJAX':'Deltadore'}\t${t.nom}\t${t.ref}\t${t.pu?t.pu+'€':'-'}\t${line?line+'€':'-'}`;
+  });
+  lines.push(`\t\tTOTAL HT\t\t\t${total.toLocaleString('fr-FR')}€`);
+  navigator.clipboard?.writeText(lines.join('\n')).then(()=>toast('Devis copié dans le presse-papier','ok'));
 }
-
-function downloadBOM(){
+function downloadCSV(){
   const counts={};
-  st.devices.forEach(d=>{ counts[d.type]=(counts[d.type]||0)+1; });
-  const csv='Quantité;Désignation;Référence suggérée\n'+
-    Object.entries(counts).map(([type,qty])=>`${qty};${DT[type].nom};${DT[type].ref}`).join('\n');
-  const blob=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'});
+  st.devs.forEach(d=>{counts[d.type]=(counts[d.type]||0)+1;});
+  let total=0;
+  const rows=['﻿Qtité;Marque;Désignation;Référence;PU HT (€);Total HT (€)'];
+  Object.entries(counts).forEach(([type,qty])=>{
+    const t=DT[type];const pu=t.pu||0;const line=qty*pu;total+=line;
+    rows.push(`${qty};${t.brand==='ajax'?'AJAX Systems':'Deltadore'};${t.nom};${t.ref};${pu||''};${line||''}`);
+  });
+  rows.push(`;;;Total HT estimé;;${total}`);
+  const blob=new Blob([rows.join('\n')],{type:'text/csv;charset=utf-8'});
   const url=URL.createObjectURL(blob);
-  const a=document.createElement('a'); a.href=url; a.download='nomenclature-securite.csv'; a.click();
+  const a=document.createElement('a');a.href=url;a.download='devis-ajax-deltadore.csv';a.click();
   URL.revokeObjectURL(url);
-  toast('Nomenclature exportée en CSV');
+  toast('Devis CSV exporté','ok');
 }
 
-// ══════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
 // TOAST
-// ══════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
 function toast(msg,type){
   const t=document.getElementById('toast');
-  t.textContent=msg; t.className='toast'+(type==='err'?' err':'');
-  void t.offsetWidth;
-  t.classList.add('show');
-  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),3500);
+  t.textContent=msg;t.className='toast'+(type?' '+type:'');
+  void t.offsetWidth;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),3500);
 }
 </script>
 </body>
